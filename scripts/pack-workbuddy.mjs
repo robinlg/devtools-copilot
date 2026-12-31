@@ -1,0 +1,33 @@
+// Keep the DSH host, private profiles and development dependencies out of VSIX.
+import { cpSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+
+const root = resolve(import.meta.dirname, '..')
+const pkg = JSON.parse(readFileSync(join(root, 'plugins/workbuddy/package.json')))
+const out = resolve(process.argv[2] || join(root, 'release'))
+const stage = mkdtempSync(join(tmpdir(), 'devtool-bridge-vsix-'))
+try {
+  mkdirSync(out, { recursive: true })
+  mkdirSync(join(stage, 'packages/core'), { recursive: true })
+  mkdirSync(join(stage, 'plugins/workbuddy'), { recursive: true })
+  cpSync(join(root, 'vendor/ws'), join(stage, 'vendor/ws'), { recursive: true })
+  cpSync(join(root, 'packages/devtools'), join(stage, 'packages/devtools'), { recursive: true })
+  writeFileSync(join(stage, 'packages/devtools/package.json'), '{"type":"module"}')
+  pkg.files = ['plugins/workbuddy', 'packages/core', 'packages/devtools', 'vendor/ws', 'README.md']
+  pkg.main = './plugins/workbuddy/extension.cjs'
+  writeFileSync(join(stage, 'package.json'), JSON.stringify(pkg, null, 2))
+  for (const file of ['plugins/workbuddy/extension.cjs', 'plugins/workbuddy/attachment.cjs',
+    'plugins/workbuddy/network.mjs', 'packages/core/quote.mjs',
+    'plugins/workbuddy/panel.cjs', 'plugins/workbuddy/bridge.mjs',
+    'plugins/workbuddy/resources.mjs', 'plugins/workbuddy/resources.json']) {
+    copyFileSync(join(root, file), join(stage, file))
+  }
+  copyFileSync(join(root, 'plugins/workbuddy/README.md'), join(stage, 'README.md'))
+  execFileSync('vsce', ['package', '--no-dependencies',
+    '--skip-license', '--out', join(out, pkg.name + '-' + pkg.version + '.vsix')],
+    { cwd: stage, stdio: 'inherit' })
+} finally {
+  rmSync(stage, { recursive: true, force: true })
+}

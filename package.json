@@ -1,16 +1,15 @@
 {
-  "name": "dsh-web-devtool",
-  "npmPackageName": "dsh-plugin-web-devtools",
+  "name": "devtool-bridge",
   "version": "0.12.1",
   "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/robinlg/dsh-plugin-web-devtools.git"
+    "url": "git+https://github.com/robinlg/devtool-bridge.git"
   },
   "type": "module",
-  "main": "./src/host/index.js",
+  "main": "./plugins/dsh/host/index.js",
   "exports": {
-    ".": "./src/host/index.js",
+    ".": "./plugins/dsh/host/index.js",
     "./package.json": "./package.json",
     "./client": "./dist/client.js",
     "./cordis.patch.yml": "./cordis.patch.yml"
@@ -37,10 +36,15 @@
   "description": "查看网页的网络请求和控制台报错，一键将请求摘要引用到会话中。点击引用卡片即可定位到原请求。",
   "scripts": {
     "start": "node scripts/launch.cjs --native-debug",
-    "test": "node tests/checks.mjs",
+    "test": "node tests/shared/quote.mjs && node tests/dsh/checks.mjs && node tests/workbuddy/checks.mjs",
     "test:desktop": "node scripts/launch.cjs --verify",
-    "build": "node scripts/build.cjs",
+    "build": "node scripts/build-dsh.cjs",
     "start:both": "node scripts/launch.cjs --both",
-    "test:both": "node scripts/launch.cjs --verify --both"
-  }
+    "test:both": "node scripts/launch.cjs --verify --both",
+    "pack:workbuddy": "npm exec --yes --package=@vscode/vsce@3.6.2 -- node scripts/pack-workbuddy.mjs",
+    "pack:dsh": "node scripts/pack-npm.mjs release",
+    "test:workbuddy:vsix": "node tests/workbuddy/cdp.cjs --vsix",
+    "test:workbuddy:cdp": "node tests/workbuddy/cdp.cjs --internal"
+  },
+  "displayName": "DevTool Bridge"
 }

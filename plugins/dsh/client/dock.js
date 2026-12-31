@@ -1,11 +1,11 @@
-const dockKey = 'dsh-web-devtool.dock.v1'
+const dockKey = 'devtool-bridge.dock.v1'
 const defaults = { bottom: 57, right: 44, left: 44 }
 const clampRatio = value => Math.max(22, Math.min(78, value))
 const validSide = side => side === 'undocked' || Object.hasOwn(defaults, side)
 function dockPreferences() {
   const state = { side: 'bottom', ...defaults }
   try {
-    const stored = JSON.parse(localStorage.getItem(dockKey))
+    const stored = JSON.parse(localStorage.getItem(dockKey) ?? localStorage.getItem('dsh-web-devtool.dock.v1'))
     if (validSide(stored?.side)) state.side = stored.side
     if (['x', 'y', 'width', 'height'].every(k => Number.isFinite(stored?.box?.[k])))
       state.box = stored.box

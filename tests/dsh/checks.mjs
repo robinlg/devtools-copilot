@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
+import { quoteText } from '../../packages/core/quote.mjs'
 const insertRequest = runInNewContext(
-  readFileSync(new URL('../src/cards.js', import.meta.url), 'utf8') + ';insertRequest',
+  readFileSync(new URL('../../plugins/dsh/client/cards.js', import.meta.url), 'utf8') + ';insertRequest', { quoteText },
 )
 const readNetworkQuote = runInNewContext(
-  readFileSync(new URL('../src/preview.js', import.meta.url), 'utf8') + ';readNetworkQuote',
+  readFileSync(new URL('../../plugins/dsh/client/preview.js', import.meta.url), 'utf8') + ';readNetworkQuote',
 )
-import { summarize } from '../src/host/quote.js'
-import { validateOrigin } from '../src/host/browser.js'
+import { summarize } from '../../packages/devtools/request.js'
+import { validateOrigin } from '../../packages/devtools/connection.js'
 
 const page = 'https://shop.example:9443'
 for (const site of [
@@ -170,7 +171,7 @@ console.log(
 )
 
 const { workDevToolAdapter, nativeDevToolAdapter } = runInNewContext(
-  readFileSync(new URL('../src/adapters.js', import.meta.url), 'utf8') +
+  readFileSync(new URL('../../plugins/dsh/client/adapters.js', import.meta.url), 'utf8') +
     ';({workDevToolAdapter,nativeDevToolAdapter})',
 )
 let count = 0

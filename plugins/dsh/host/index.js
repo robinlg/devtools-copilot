@@ -5,7 +5,7 @@ export function apply(ctx) {
   ctx.effect(
     () =>
       ctx.connection.fetch.register({
-        path: '/api/dsh-web-devtool',
+        path: '/api/devtool-bridge',
         methods: ['POST'],
         requestBody: 'buffered',
         async fetch(req) {
@@ -38,13 +38,13 @@ export function apply(ctx) {
           }
         },
       }),
-    'Web DevTool routes',
+    'DevTool Bridge routes',
   )
   ctx.effect(
     () => () => {
       for (const b of active.values()) b.then((v) => v.close()).catch(() => {})
       active.clear()
     },
-    'Web DevTool cleanup',
+    'DevTool Bridge cleanup',
   )
 }

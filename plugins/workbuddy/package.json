@@ -1,0 +1,50 @@
+{
+  "name": "devtool-bridge",
+  "displayName": "DevTool Bridge",
+  "description": "在编辑器内置浏览器旁打开增强版 Network 面板，把脱敏后的请求与响应作为代码片段添加到对话。",
+  "publisher": "robinlg",
+  "version": "0.2.0",
+  "repository": { "type": "git", "url": "https://github.com/robinlg/devtool-bridge.git" },
+  "engines": { "vscode": "^1.100.0" },
+  "categories": ["Other"],
+  "extensionKind": ["ui"],
+  "main": "./extension.cjs",
+  "contributes": {
+    "commands": [
+      { "command": "devtoolBridge.openNetwork", "title": "DevTool Bridge: 打开 Network 面板", "icon": "$(pulse)" },
+      { "command": "devtoolBridge.pick", "title": "DevTool Bridge: 搜索网络请求", "icon": "$(search)" },
+      { "command": "devtoolBridge.refresh", "title": "DevTool Bridge: 刷新请求", "icon": "$(refresh)" },
+      { "command": "devtoolBridge.add", "title": "DevTool Bridge: 添加到 WorkBuddy Code 对话", "icon": "$(comment-add)" },
+      { "command": "devtoolBridge.preview", "title": "DevTool Bridge: 查看完整快照", "icon": "$(open-preview)" },
+      { "command": "devtoolBridge.attachPreview", "title": "DevTool Bridge: 引用当前快照到对话", "icon": "$(comment-add)" }
+    ],
+    "keybindings": [
+      { "command": "devtoolBridge.openNetwork", "key": "ctrl+alt+shift+n", "mac": "cmd+alt+shift+n" },
+      { "command": "devtoolBridge.pick", "key": "ctrl+alt+shift+r", "mac": "cmd+alt+shift+r" }
+    ],
+    "views": {
+      "explorer": [
+        { "id": "devtoolBridge.requests", "name": "请求引用", "visibility": "collapsed", "contextualTitle": "请求引用" }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        { "command": "devtoolBridge.openNetwork", "when": "view == devtoolBridge.requests", "group": "navigation@0" },
+        { "command": "devtoolBridge.pick", "when": "view == devtoolBridge.requests", "group": "navigation@1" },
+        { "command": "devtoolBridge.refresh", "when": "view == devtoolBridge.requests", "group": "navigation@2" }
+      ],
+      "view/item/context": [
+        { "command": "devtoolBridge.add", "when": "view == devtoolBridge.requests && viewItem == networkRequest", "group": "inline" }
+      ],
+      "editor/title": [
+        { "command": "devtoolBridge.openNetwork", "when": "activeEditor == workbench.input.CodeBuddy.webview || resourceScheme == CodeBuddy || resourceScheme == codebuddy", "group": "navigation@0" },
+        { "command": "devtoolBridge.attachPreview", "when": "resourceScheme == devtool-bridge", "group": "navigation@1" }
+      ],
+      "commandPalette": [
+        { "command": "devtoolBridge.add", "when": "false" },
+        { "command": "devtoolBridge.preview", "when": "false" },
+        { "command": "devtoolBridge.attachPreview", "when": "resourceScheme == devtool-bridge" }
+      ]
+    }
+  }
+}

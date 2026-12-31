@@ -1,5 +1,5 @@
 async function rpc(op, args = {}) {
-  const res = await fetch('api/dsh-web-devtool', {
+  const res = await fetch('api/devtool-bridge', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ op, ...args }),

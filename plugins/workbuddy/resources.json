@@ -1,0 +1,697 @@
+{
+  "sha256": "fe09b0c6634e796f2296359f609f40ca0cad4b360ff060cf5287fb5425589bff",
+  "files": {
+    "devtools/Images/Images.js": [
+      49804,
+      "text/javascript"
+    ],
+    "devtools/Images/arrow-down.svg": [
+      49833,
+      "image/svg+xml"
+    ],
+    "devtools/Images/arrow-drop-down-dark.svg": [
+      49834,
+      "image/svg+xml"
+    ],
+    "devtools/Images/arrow-drop-down-light.svg": [
+      49835,
+      "image/svg+xml"
+    ],
+    "devtools/Images/arrow-up.svg": [
+      49841,
+      "image/svg+xml"
+    ],
+    "devtools/Images/checkmark.svg": [
+      49867,
+      "image/svg+xml"
+    ],
+    "devtools/Images/chevron-double-right.svg": [
+      49868,
+      "image/svg+xml"
+    ],
+    "devtools/Images/chevron-down.svg": [
+      49869,
+      "image/svg+xml"
+    ],
+    "devtools/Images/chevron-right.svg": [
+      49872,
+      "image/svg+xml"
+    ],
+    "devtools/Images/clear.svg": [
+      49879,
+      "image/svg+xml"
+    ],
+    "devtools/Images/copy.svg": [
+      49892,
+      "image/svg+xml"
+    ],
+    "devtools/Images/cross-circle.svg": [
+      49896,
+      "image/svg+xml"
+    ],
+    "devtools/Images/cross.svg": [
+      49897,
+      "image/svg+xml"
+    ],
+    "devtools/Images/dots-vertical.svg": [
+      49918,
+      "image/svg+xml"
+    ],
+    "devtools/Images/download.svg": [
+      49919,
+      "image/svg+xml"
+    ],
+    "devtools/Images/file-document.svg": [
+      49928,
+      "image/svg+xml"
+    ],
+    "devtools/Images/file-fetch-xhr.svg": [
+      49929,
+      "image/svg+xml"
+    ],
+    "devtools/Images/file-font.svg": [
+      49930,
+      "image/svg+xml"
+    ],
+    "devtools/Images/file-generic.svg": [
+      49931,
+      "image/svg+xml"
+    ],
+    "devtools/Images/file-image.svg": [
+      49932,
+      "image/svg+xml"
+    ],
+    "devtools/Images/file-json.svg": [
+      49933,
+      "image/svg+xml"
+    ],
+    "devtools/Images/file-manifest.svg": [
+      49934,
+      "image/svg+xml"
+    ],
+    "devtools/Images/file-media.svg": [
+      49935,
+      "image/svg+xml"
+    ],
+    "devtools/Images/file-script.svg": [
+      49936,
+      "image/svg+xml"
+    ],
+    "devtools/Images/file-stylesheet.svg": [
+      49938,
+      "image/svg+xml"
+    ],
+    "devtools/Images/file-wasm.svg": [
+      49939,
+      "image/svg+xml"
+    ],
+    "devtools/Images/file-websocket.svg": [
+      49940,
+      "image/svg+xml"
+    ],
+    "devtools/Images/filter-clear.svg": [
+      49941,
+      "image/svg+xml"
+    ],
+    "devtools/Images/filter-filled.svg": [
+      49942,
+      "image/svg+xml"
+    ],
+    "devtools/Images/filter.svg": [
+      49943,
+      "image/svg+xml"
+    ],
+    "devtools/Images/gear-filled.svg": [
+      49957,
+      "image/svg+xml"
+    ],
+    "devtools/Images/gear.svg": [
+      49958,
+      "image/svg+xml"
+    ],
+    "devtools/Images/import.svg": [
+      49973,
+      "image/svg+xml"
+    ],
+    "devtools/Images/info.svg": [
+      49976,
+      "image/svg+xml"
+    ],
+    "devtools/Images/network-settings.svg": [
+      50017,
+      "image/svg+xml"
+    ],
+    "devtools/Images/plus.svg": [
+      50034,
+      "image/svg+xml"
+    ],
+    "devtools/Images/record-start.svg": [
+      50041,
+      "image/svg+xml"
+    ],
+    "devtools/Images/record-stop.svg": [
+      50042,
+      "image/svg+xml"
+    ],
+    "devtools/Images/refresh.svg": [
+      50044,
+      "image/svg+xml"
+    ],
+    "devtools/Images/search.svg": [
+      50058,
+      "image/svg+xml"
+    ],
+    "devtools/Images/select-element.svg": [
+      50059,
+      "image/svg+xml"
+    ],
+    "devtools/Images/smart-assistant.svg": [
+      50064,
+      "image/svg+xml"
+    ],
+    "devtools/Images/triangle-down.svg": [
+      50092,
+      "image/svg+xml"
+    ],
+    "devtools/Images/triangle-right.svg": [
+      50094,
+      "image/svg+xml"
+    ],
+    "devtools/Images/warning.svg": [
+      50100,
+      "image/svg+xml"
+    ],
+    "devtools/application_tokens.css": [
+      50106,
+      "text/css"
+    ],
+    "devtools/core/common/common.js": [
+      50107,
+      "text/javascript"
+    ],
+    "devtools/core/dom_extension/dom_extension.js": [
+      50108,
+      "text/javascript"
+    ],
+    "devtools/core/host/host.js": [
+      50109,
+      "text/javascript"
+    ],
+    "devtools/core/i18n/i18n.js": [
+      50110,
+      "text/javascript"
+    ],
+    "devtools/core/i18n/locales/en-US.json": [
+      50111,
+      "application/json"
+    ],
+    "devtools/core/platform/platform.js": [
+      50113,
+      "text/javascript"
+    ],
+    "devtools/core/protocol_client/protocol_client.js": [
+      50114,
+      "text/javascript"
+    ],
+    "devtools/core/root/root.js": [
+      50115,
+      "text/javascript"
+    ],
+    "devtools/core/sdk/sdk.js": [
+      50117,
+      "text/javascript"
+    ],
+    "devtools/design_system_tokens.css": [
+      50118,
+      "text/css"
+    ],
+    "devtools/devtools_app.html": [
+      50120,
+      "text/html"
+    ],
+    "devtools/entrypoints/devtools_app/devtools_app.js": [
+      50163,
+      "text/javascript"
+    ],
+    "devtools/entrypoints/inspector_main/inspector_main.js": [
+      50171,
+      "text/javascript"
+    ],
+    "devtools/entrypoints/main/main.js": [
+      50175,
+      "text/javascript"
+    ],
+    "devtools/entrypoints/shell/shell.js": [
+      50179,
+      "text/javascript"
+    ],
+    "devtools/models/ai_code_completion/ai_code_completion.js": [
+      50186,
+      "text/javascript"
+    ],
+    "devtools/models/autofill_manager/autofill_manager.js": [
+      50187,
+      "text/javascript"
+    ],
+    "devtools/models/badges/badges.js": [
+      50188,
+      "text/javascript"
+    ],
+    "devtools/models/bindings/bindings.js": [
+      50189,
+      "text/javascript"
+    ],
+    "devtools/models/breakpoints/breakpoints.js": [
+      50190,
+      "text/javascript"
+    ],
+    "devtools/models/cpu_profile/cpu_profile.js": [
+      50191,
+      "text/javascript"
+    ],
+    "devtools/models/crux-manager/crux-manager.js": [
+      50192,
+      "text/javascript"
+    ],
+    "devtools/models/emulation/emulation.js": [
+      50194,
+      "text/javascript"
+    ],
+    "devtools/models/extensions/extensions.js": [
+      50195,
+      "text/javascript"
+    ],
+    "devtools/models/formatter/formatter.js": [
+      50196,
+      "text/javascript"
+    ],
+    "devtools/models/geometry/geometry.js": [
+      50197,
+      "text/javascript"
+    ],
+    "devtools/models/har/har.js": [
+      50198,
+      "text/javascript"
+    ],
+    "devtools/models/issues_manager/issues_manager.js": [
+      50383,
+      "text/javascript"
+    ],
+    "devtools/models/javascript_metadata/javascript_metadata.js": [
+      50384,
+      "text/javascript"
+    ],
+    "devtools/models/live-metrics/live-metrics.js": [
+      50385,
+      "text/javascript"
+    ],
+    "devtools/models/live-metrics/web-vitals-injected/spec/spec.js": [
+      50386,
+      "text/javascript"
+    ],
+    "devtools/models/live-metrics/web-vitals-injected/web-vitals-injected.generated.js": [
+      50387,
+      "text/javascript"
+    ],
+    "devtools/models/logs/logs.js": [
+      50389,
+      "text/javascript"
+    ],
+    "devtools/models/network_time_calculator/network_time_calculator.js": [
+      50390,
+      "text/javascript"
+    ],
+    "devtools/models/persistence/persistence.js": [
+      50392,
+      "text/javascript"
+    ],
+    "devtools/models/project_settings/project_settings.js": [
+      50393,
+      "text/javascript"
+    ],
+    "devtools/models/source_map_scopes/source_map_scopes.js": [
+      50394,
+      "text/javascript"
+    ],
+    "devtools/models/stack_trace/stack_trace.js": [
+      50395,
+      "text/javascript"
+    ],
+    "devtools/models/text_utils/text_utils.js": [
+      50397,
+      "text/javascript"
+    ],
+    "devtools/models/trace/extras/extras.js": [
+      50398,
+      "text/javascript"
+    ],
+    "devtools/models/trace/handlers/handlers.js": [
+      50399,
+      "text/javascript"
+    ],
+    "devtools/models/trace/helpers/helpers.js": [
+      50400,
+      "text/javascript"
+    ],
+    "devtools/models/trace/insights/insights.js": [
+      50401,
+      "text/javascript"
+    ],
+    "devtools/models/trace/lantern/core/core.js": [
+      50402,
+      "text/javascript"
+    ],
+    "devtools/models/trace/lantern/graph/graph.js": [
+      50403,
+      "text/javascript"
+    ],
+    "devtools/models/trace/lantern/lantern.js": [
+      50404,
+      "text/javascript"
+    ],
+    "devtools/models/trace/lantern/metrics/metrics.js": [
+      50405,
+      "text/javascript"
+    ],
+    "devtools/models/trace/lantern/simulation/simulation.js": [
+      50406,
+      "text/javascript"
+    ],
+    "devtools/models/trace/lantern/types/types.js": [
+      50407,
+      "text/javascript"
+    ],
+    "devtools/models/trace/trace.js": [
+      50408,
+      "text/javascript"
+    ],
+    "devtools/models/trace/types/types.js": [
+      50409,
+      "text/javascript"
+    ],
+    "devtools/models/workspace/workspace.js": [
+      50411,
+      "text/javascript"
+    ],
+    "devtools/panels/application/preloading/helper/helper.js": [
+      50425,
+      "text/javascript"
+    ],
+    "devtools/panels/common/common.js": [
+      50432,
+      "text/javascript"
+    ],
+    "devtools/panels/console/console.js": [
+      50434,
+      "text/javascript"
+    ],
+    "devtools/panels/console_counters/console_counters.js": [
+      50436,
+      "text/javascript"
+    ],
+    "devtools/panels/coverage/coverage.js": [
+      50438,
+      "text/javascript"
+    ],
+    "devtools/panels/css_overview/css_overview.js": [
+      50440,
+      "text/javascript"
+    ],
+    "devtools/panels/linear_memory_inspector/components/components.js": [
+      50463,
+      "text/javascript"
+    ],
+    "devtools/panels/mobile_throttling/mobile_throttling.js": [
+      50469,
+      "text/javascript"
+    ],
+    "devtools/panels/network/components/components.js": [
+      50470,
+      "text/javascript"
+    ],
+    "devtools/panels/network/forward/forward.js": [
+      50471,
+      "text/javascript"
+    ],
+    "devtools/panels/network/network.js": [
+      50473,
+      "text/javascript"
+    ],
+    "devtools/panels/search/search.js": [
+      50493,
+      "text/javascript"
+    ],
+    "devtools/panels/security/security.js": [
+      50495,
+      "text/javascript"
+    ],
+    "devtools/panels/settings/emulation/components/components.js": [
+      50499,
+      "text/javascript"
+    ],
+    "devtools/panels/settings/emulation/utils/utils.js": [
+      50502,
+      "text/javascript"
+    ],
+    "devtools/panels/snippets/snippets.js": [
+      50505,
+      "text/javascript"
+    ],
+    "devtools/panels/sources/components/components.js": [
+      50506,
+      "text/javascript"
+    ],
+    "devtools/panels/sources/sources.js": [
+      50508,
+      "text/javascript"
+    ],
+    "devtools/panels/utils/utils.js": [
+      50517,
+      "text/javascript"
+    ],
+    "devtools/panels/whats_new/whats_new.js": [
+      50524,
+      "text/javascript"
+    ],
+    "devtools/services/trace_bounds/trace_bounds.js": [
+      50527,
+      "text/javascript"
+    ],
+    "devtools/services/tracing/tracing.js": [
+      50528,
+      "text/javascript"
+    ],
+    "devtools/services/window_bounds/window_bounds.js": [
+      50529,
+      "text/javascript"
+    ],
+    "devtools/third_party/acorn/acorn.js": [
+      50530,
+      "text/javascript"
+    ],
+    "devtools/third_party/chromium/client-variations/client-variations.js": [
+      50531,
+      "text/javascript"
+    ],
+    "devtools/third_party/codemirror.next/chunk/codemirror.js": [
+      50533,
+      "text/javascript"
+    ],
+    "devtools/third_party/codemirror.next/codemirror.next.js": [
+      50546,
+      "text/javascript"
+    ],
+    "devtools/third_party/diff/diff.js": [
+      50548,
+      "text/javascript"
+    ],
+    "devtools/third_party/i18n/i18n.js": [
+      50549,
+      "text/javascript"
+    ],
+    "devtools/third_party/intl-messageformat/intl-messageformat.js": [
+      50550,
+      "text/javascript"
+    ],
+    "devtools/third_party/legacy-javascript/legacy-javascript.js": [
+      50552,
+      "text/javascript"
+    ],
+    "devtools/third_party/lit/lit.js": [
+      50555,
+      "text/javascript"
+    ],
+    "devtools/third_party/marked/marked.js": [
+      50556,
+      "text/javascript"
+    ],
+    "devtools/third_party/source-map-scopes-codec/source-map-scopes-codec.js": [
+      50559,
+      "text/javascript"
+    ],
+    "devtools/third_party/third-party-web/third-party-web.js": [
+      50560,
+      "text/javascript"
+    ],
+    "devtools/ui/components/adorners/adorners.js": [
+      50563,
+      "text/javascript"
+    ],
+    "devtools/ui/components/buttons/buttons.js": [
+      50564,
+      "text/javascript"
+    ],
+    "devtools/ui/components/cards/cards.js": [
+      50565,
+      "text/javascript"
+    ],
+    "devtools/ui/components/chrome_link/chrome_link.js": [
+      50566,
+      "text/javascript"
+    ],
+    "devtools/ui/components/code_highlighter/code_highlighter.js": [
+      50567,
+      "text/javascript"
+    ],
+    "devtools/ui/components/copy_to_clipboard/copy_to_clipboard.js": [
+      50568,
+      "text/javascript"
+    ],
+    "devtools/ui/components/diff_view/diff_view.js": [
+      50570,
+      "text/javascript"
+    ],
+    "devtools/ui/components/helpers/helpers.js": [
+      50572,
+      "text/javascript"
+    ],
+    "devtools/ui/components/highlighting/highlighting.js": [
+      50573,
+      "text/javascript"
+    ],
+    "devtools/ui/components/icon_button/icon_button.js": [
+      50574,
+      "text/javascript"
+    ],
+    "devtools/ui/components/input/input.js": [
+      50575,
+      "text/javascript"
+    ],
+    "devtools/ui/components/issue_counter/issue_counter.js": [
+      50576,
+      "text/javascript"
+    ],
+    "devtools/ui/components/legacy_wrapper/legacy_wrapper.js": [
+      50577,
+      "text/javascript"
+    ],
+    "devtools/ui/components/markdown_view/markdown_view.js": [
+      50579,
+      "text/javascript"
+    ],
+    "devtools/ui/components/panel_feedback/panel_feedback.js": [
+      50582,
+      "text/javascript"
+    ],
+    "devtools/ui/components/panel_introduction_steps/panel_introduction_steps.js": [
+      50583,
+      "text/javascript"
+    ],
+    "devtools/ui/components/render_coordinator/render_coordinator.js": [
+      50584,
+      "text/javascript"
+    ],
+    "devtools/ui/components/report_view/report_view.js": [
+      50585,
+      "text/javascript"
+    ],
+    "devtools/ui/components/request_link_icon/request_link_icon.js": [
+      50586,
+      "text/javascript"
+    ],
+    "devtools/ui/components/settings/settings.js": [
+      50587,
+      "text/javascript"
+    ],
+    "devtools/ui/components/snackbars/snackbars.js": [
+      50588,
+      "text/javascript"
+    ],
+    "devtools/ui/components/spinners/spinners.js": [
+      50589,
+      "text/javascript"
+    ],
+    "devtools/ui/components/srgb_overlay/srgb_overlay.js": [
+      50590,
+      "text/javascript"
+    ],
+    "devtools/ui/components/switch/switch.js": [
+      50593,
+      "text/javascript"
+    ],
+    "devtools/ui/components/text_editor/text_editor.js": [
+      50594,
+      "text/javascript"
+    ],
+    "devtools/ui/components/text_prompt/text_prompt.js": [
+      50595,
+      "text/javascript"
+    ],
+    "devtools/ui/components/tooltips/tooltips.js": [
+      50596,
+      "text/javascript"
+    ],
+    "devtools/ui/legacy/components/color_picker/color_picker.js": [
+      50598,
+      "text/javascript"
+    ],
+    "devtools/ui/legacy/components/cookie_table/cookie_table.js": [
+      50599,
+      "text/javascript"
+    ],
+    "devtools/ui/legacy/components/data_grid/data_grid.js": [
+      50600,
+      "text/javascript"
+    ],
+    "devtools/ui/legacy/components/inline_editor/inline_editor.js": [
+      50601,
+      "text/javascript"
+    ],
+    "devtools/ui/legacy/components/object_ui/object_ui.js": [
+      50603,
+      "text/javascript"
+    ],
+    "devtools/ui/legacy/components/perf_ui/perf_ui.js": [
+      50605,
+      "text/javascript"
+    ],
+    "devtools/ui/legacy/components/quick_open/quick_open.js": [
+      50607,
+      "text/javascript"
+    ],
+    "devtools/ui/legacy/components/source_frame/source_frame.js": [
+      50609,
+      "text/javascript"
+    ],
+    "devtools/ui/legacy/components/utils/utils.js": [
+      50610,
+      "text/javascript"
+    ],
+    "devtools/ui/legacy/legacy.js": [
+      50611,
+      "text/javascript"
+    ],
+    "devtools/ui/legacy/theme_support/theme_support.js": [
+      50612,
+      "text/javascript"
+    ],
+    "devtools/ui/lit/lit.js": [
+      50613,
+      "text/javascript"
+    ],
+    "devtools/ui/visual_logging/visual_logging.js": [
+      50614,
+      "text/javascript"
+    ]
+  }
+}

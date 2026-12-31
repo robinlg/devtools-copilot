@@ -1,8 +1,6 @@
-// This function is also serialized into the in-memory DevTools module.
-// Keep the HTTP header allowlists separate from exact body field matching.
-export async function summarize(req, pageOrigin, context = {}) {
-  const u = new URL(req.url())
-  const method = req.requestMethod
+// These two functions also run inside the DevTools frame. Keep them portable.
+export function requestTarget(raw, method, allowSummary = false) {
+  const u = new URL(raw)
   if (
     !['http:', 'https:'].includes(u.protocol) ||
     u.username ||
@@ -18,7 +16,13 @@ export async function summarize(req, pageOrigin, context = {}) {
   }
   const sensitive =
     /log[-_]?in|log[-_]?out|sign[-_]?in|auth|passwd|password|captcha|token|session|credential|secret|otp|sms|verify.?code|verification|sso|private.?key|reset.?pwd|change.?pwd|access.?key|api.?key|two.?factor|mfa|register|license/i
-  if (sensitive.test(path)) throw Error('已排除可能含登录信息、安全凭据或验证码的请求')
+  if (sensitive.test(path)) {
+    if (!allowSummary) throw Error('已排除可能含登录信息、安全凭据或验证码的请求')
+    // Never copy free-form path segments from a credential-bearing URL.
+    const segment = /^(?:api|v\d{1,2}|gateway|user-center|auth|oauth2?|log[-_]?(?:in|out)|sign[-_]?in|captcha|token|refresh-token|session|verify-code|password|register|license|get-license|mfa|sso)$/i
+    const cleanPath = path.split('/').map(s => !s || segment.test(s) ? s : '[id]').join('/').slice(0, 240)
+    return { u, cleanPath, summaryOnly: true }
+  }
   const sanitize = (path) =>
     path
       .split('/')
@@ -33,7 +37,24 @@ export async function summarize(req, pageOrigin, context = {}) {
       )
       .join('/')
       .slice(0, 240)
-  const cleanPath = sanitize(path)
+  return { u, cleanPath: sanitize(path) }
+}
+
+// Adapters supply timing in milliseconds, wall time in seconds and lazy body readers.
+export async function snapshot(req) {
+  const { method, wallTime: time, requestId: id } = req
+  const { u, cleanPath, summaryOnly } = requestTarget(req.url, method, req.allowSummary === true)
+  const elapsedMs = Number.isFinite(req.elapsedMs) && req.elapsedMs >= 0 ? Math.round(req.elapsedMs) : undefined
+  const startedAt = time > 1000000000 && time < 1e11 ? new Date(time * 1000).toISOString() : undefined
+  if (summaryOnly) {
+    // Do not read either body. Omit query, headers, identifiers and initiators too.
+    return {
+      summaryOnly, pageOrigin: req.pageOrigin, site: u.origin, method, path: cleanPath,
+      httpStatus: Number(req.status) || 0, elapsedMs, startedAt,
+      payloadNote: '敏感接口，仅引用摘要，已省略参数、请求头和请求体',
+      responseNote: '已省略响应头和响应正文',
+    }
+  }
   function headers(list, response) {
     const allowed = response
       ? /^(content-type|content-length|content-encoding|cache-control|date|vary|access-control-allow-(headers|methods)|retry-after)$/i
@@ -48,61 +69,29 @@ export async function summarize(req, pageOrigin, context = {}) {
     return result
   }
   const chain = []
-  for (const raw of (context.urls || []).slice(-10)) {
+  for (const raw of (req.initiators || []).slice(-10)) {
     try {
-      const source = new URL(raw)
-      if (!['http:', 'https:'].includes(source.protocol) || source.username || source.password)
-        continue
-      const path = decodeURIComponent(source.pathname)
-      if (sensitive.test(path)) continue
-      const url = source.origin + sanitize(path)
+      const source = requestTarget(raw, 'GET')
+      const url = source.u.origin + source.cleanPath
       if (url !== chain.at(-1)) chain.push(url)
-    } catch {} // Discard malformed initiator URLs.
+    } catch {} // Discard malformed or sensitive initiator URLs.
   }
   if (chain.at(-1) !== u.origin + cleanPath) chain.push(u.origin + cleanPath)
-  const timing = {}
-  const ms = (value) => Math.round(value * 10000) / 10
-  if (Number.isFinite(context.base)) {
-    for (const [name, time] of [
-      ['queuedAtMs', req.issueTime?.()],
-      ['startedAtMs', req.startTime],
-    ]) {
-      if (Number.isFinite(time) && time >= 0) timing[name] = ms(time - context.base)
-    }
-  }
-  for (const { name, start, end } of context.ranges || []) {
-    if (
-      !/^[a-z][a-z-]{0,40}$/.test(name) ||
-      !Number.isFinite(start) ||
-      !Number.isFinite(end) ||
-      end < start
-    )
-      continue
-    timing[name + 'Ms'] = ms(end - start)
-  }
-  const id =
-    req.requestHeaderValue('X-Request-ID') || req.responseHeaderValue?.('X-Request-ID') || ''
   const okId =
     /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[a-f\d]{32})$/i.test(id)
-  const time =
-    typeof req.pseudoWallTime === 'function'
-      ? req.pseudoWallTime(req.issueTime())
-      : typeof req.wallTime === 'function'
-        ? req.wallTime()
-        : req.wallTime
   const detail = {
-    pageOrigin,
+    pageOrigin: req.pageOrigin,
     site: u.origin,
     method,
     path: cleanPath,
-    requestHeaders: headers(req.requestHeaders?.(), false),
+    requestHeaders: headers(req.requestHeaders, false),
     responseHeaders: headers(req.responseHeaders, true),
-    timing,
+    timing: req.timing ?? {},
     chain,
     requestId: okId ? id : null,
-    startedAt: time > 1000000000 && time < 1e11 ? new Date(time * 1000).toISOString() : undefined,
-    httpStatus: Number(req.statusCode) || 0,
-    elapsedMs: req.duration >= 0 ? Math.round(req.duration * 1000) : undefined,
+    startedAt,
+    httpStatus: Number(req.status) || 0,
+    elapsedMs,
   }
   // Read the selected Network record only. Never fetch or replay the URL.
   const masked = '[已隐藏]'
@@ -110,7 +99,7 @@ export async function summarize(req, pageOrigin, context = {}) {
   const fieldsToMask = new Set([
     'password', 'passwd', 'pwd', 'passphrase', 'oldPassword', 'newPassword', 'confirmPassword',
     'token', 'accessToken', 'refreshToken', 'idToken', 'authToken', 'jwt',
-    'apiKey', 'secretKey', 'accessKeySecret', 'appSecret', 'clientSecret',
+    'apiKey', 'xApiKey', 'secret', 'csrfToken', 'xsrfToken', 'secretKey', 'accessKeySecret', 'appSecret', 'clientSecret',
     'authorization', 'credential', 'credentials', 'bearerToken',
     'cookie', 'setCookie', 'sessionToken', 'sessionId', 'privateKey', 'privateKeyPem',
     'captcha', 'verifyCode', 'verificationCode', 'smsCode', 'otp',
@@ -141,6 +130,12 @@ export async function summarize(req, pageOrigin, context = {}) {
     if (/application\/x-www-form-urlencoded/i.test(type)) return params(new URLSearchParams(text))
     if (/json/i.test(type) || /^\s*[[{]/.test(text)) {
       try {
+        // Node 20 lacks reviver context.source. Preserve unquoted integer IDs before
+        // parsing there, skipping string literals and decimal/exponent tokens.
+        if (!JSON.parse('0', (_, __, ctx) => ctx?.source)) {
+          text = text.replace(/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g, token =>
+            /^-?\d{16,}$/.test(token) && !Number.isSafeInteger(Number(token)) ? '"' + token + '"' : token)
+        }
         return JSON.parse(text, (key, value, context) => {
           if (sensitiveField(key)) return masked
           // Filter descriptors keep their key, even when the filter selects a credential.
@@ -162,8 +157,9 @@ export async function summarize(req, pageOrigin, context = {}) {
   }
   const binary = (type) => /^(?:image\/(?!svg)|audio\/|video\/|font\/|application\/(?:octet-stream|pdf|zip|gzip|wasm|x-protobuf|protobuf))/i.test(type)
   if (u.search) detail.query = params(u.searchParams)
-  const requestType = req.requestHeaders?.().find(h => /^content-type$/i.test(h.name))?.value || ''
-  if (/^multipart\/form-data/i.test(requestType)) {
+  const requestType = req.requestHeaders.find(h => /^content-type$/i.test(h.name))?.value || ''
+  if (req.payloadNote) detail.payloadNote = req.payloadNote
+  else if (/^multipart\/form-data/i.test(requestType)) {
     try {
       const fields = await req.formParameters()
       if (!Array.isArray(fields)) throw Error()
@@ -178,7 +174,7 @@ export async function summarize(req, pageOrigin, context = {}) {
     detail.payloadNote = '无请求体'
   } else {
     try {
-      const raw = await req.requestFormData()
+      const raw = await req.readPayload()
       if (raw == null || raw === '') detail.payloadNote = '无请求体'
       else detail.payload = decode(raw, requestType)
     } catch {
@@ -187,13 +183,14 @@ export async function summarize(req, pageOrigin, context = {}) {
   }
 
   const responseType = req.mimeType || detail.responseHeaders['content-type'] || ''
-  if (!req.finished) detail.responseNote = '引用时请求尚未结束'
+  if (req.responseNote) detail.responseNote = req.responseNote
+  else if (!req.finished) detail.responseNote = '引用时请求尚未结束'
   else if (method === 'HEAD' || [204, 205, 304].includes(detail.httpStatus))
     detail.responseNote = '无响应正文'
   else if (binary(responseType)) detail.responseNote = '二进制响应未引用'
   else {
     try {
-      const content = await req.requestContentData()
+      const content = await req.readResponse()
       if (content?.isTextContent === false) detail.responseNote = '二进制响应未引用'
       else {
         const text = content?.text
@@ -210,4 +207,30 @@ export async function summarize(req, pageOrigin, context = {}) {
     }
   }
   return detail
+}
+
+export function quoteText(r, curl) {
+  const content = {
+    Request: {
+      pageOrigin: r.pageOrigin,
+      method: r.method,
+      url: r.site + r.path,
+      curl,
+      requestId: r.requestId,
+      headers: r.requestHeaders,
+      query: r.query,
+      payload: r.payload,
+      payloadNote: r.payloadNote,
+    },
+    Response: {
+      httpStatus: r.httpStatus,
+      headers: r.responseHeaders,
+      businessCode: r.businessCode,
+      body: r.responseBody,
+      bodyNote: r.responseNote,
+    },
+    Timing: { startedAt: r.startedAt, elapsedMs: r.elapsedMs, ...r.timing },
+    'Request initiator chain': r.chain,
+  }
+  return JSON.stringify(content, null, 2)
 }

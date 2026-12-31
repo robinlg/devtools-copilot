@@ -1,29 +1,6 @@
 // Only the summary controls presentation. The actual DSH quote is the filtered request JSON.
 function insertRequest(actions, r, ref) {
-  const content = {
-    Request: {
-      pageOrigin: r.pageOrigin,
-      method: r.method,
-      url: r.site + r.path,
-      requestId: r.requestId,
-      headers: r.requestHeaders,
-      query: r.query,
-      payload: r.payload,
-      payloadNote: r.payloadNote,
-    },
-    Response: {
-      httpStatus: r.httpStatus,
-      headers: r.responseHeaders,
-      businessCode: r.businessCode,
-      body: r.responseBody,
-      bodyNote: r.responseNote,
-    },
-    Timing: { startedAt: r.startedAt, elapsedMs: r.elapsedMs, ...r.timing },
-    'Request initiator chain': r.chain,
-  }
-  // Use the same snapshot for the model and the persisted draft hover. After
-  // sending, DSH drops summary and renders the original quote text instead.
-  const text = JSON.stringify(content, null, 2)
+  const text = quoteText(r)
   return actions?.insertQuote(text, requestSummary(r, ref, text))
 }
 

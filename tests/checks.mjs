@@ -41,14 +41,14 @@ function request(url, method = 'POST') {
       assert.equal(n, 'X-Request-ID')
       return '458e5f12-fc57-4659-9d08-597bc5c398b3'
     },
-    requestFormData: async () => '{"page":2,"password":"HIDDEN"}',
+    requestFormData: async () => '{"page":2,"password":"demo-password"}',
     resourceSize: 108,
     finished: true,
     statusCode: 200,
     duration: 0.48,
     wallTime: 1784953502,
     requestContentData: async () => ({
-      text: JSON.stringify({ code: 50002, msg: 'failed', data: { accessToken: 'HIDDEN', count: 3 } }),
+      text: JSON.stringify({ code: 50002, msg: 'failed', data: { accessToken: 'demo-token', count: 3 } }),
     }),
   }
 }
@@ -78,7 +78,7 @@ for (const [target, path, method] of [
   ['http://[::1]:9999', '/', 'HEAD'],
   ['https://shop.example:8443', '/data', 'PATCH'],
 ]) {
-  const quoted = await summarize(request(target + path + '?token=HIDDEN#HIDDEN', method), page)
+  const quoted = await summarize(request(target + path + '?token=demo-query#HIDDEN', method), page)
   assert.equal(quoted.businessCode, method === 'HEAD' ? undefined : 50002)
   assert.equal(quoted.elapsedMs, 480)
   assert.equal(quoted.pageOrigin, page)
@@ -99,6 +99,9 @@ for (const [target, path, method] of [
     'Request initiator chain',
   ])
   assert.equal(payload.Request.url, target + path)
+  assert.deepEqual(payload.Request.query, [['token', '[已隐藏]']])
+  if (method !== 'GET' && method !== 'HEAD') assert.equal(payload.Request.payload.password, '[已隐藏]')
+  if (method !== 'HEAD') assert.equal(payload.Response.body.data.accessToken, '[已隐藏]')
   assert.equal(payload.Response.businessCode, quoted.businessCode)
   if (method !== 'HEAD') assert.equal(payload.Response.body.data.count, 3)
   assert.equal(summary.body.slice(summary.body.indexOf('\n\n') + 2), text)
@@ -112,14 +115,17 @@ for (const [target, path, method] of [
 }
 console.log('PASS · HTTP(S) origins, IPv6, ports, cross-origin request metadata, redaction')
 const sample = {
-  ...request(page + '/sync?token=PRIVATE'),
+  ...request(page + '/sync?token=demo-query'),
   requestHeaders: () => [
     { name: 'Content-Type', value: 'application/json' },
+    { name: 'User-Agent', value: 'Demo token=PRIVATE' },
     { name: 'Cookie', value: 'session=PRIVATE' },
     { name: 'Authorization', value: 'Bearer PRIVATE' },
     { name: 'X-Api-Key', value: 'PRIVATE' },
   ],
   responseHeaders: [
+    { name: 'Vary', value: 'Authorization, Cookie' },
+    { name: 'Cache-Control', value: 'secret=PRIVATE' },
     { name: 'Set-Cookie', value: 'id=PRIVATE' },
     { name: 'Content-Length', value: '108' },
     { name: 'Location', value: 'https://example.org/PRIVATE' },
@@ -145,7 +151,7 @@ insertRequest(
         JSON.stringify({ ...content, 'Request initiator chain': [null] }),
       ]) assert.equal(readNetworkQuote(invalid), undefined)
       assert.deepEqual(content.Request.headers, { 'content-type': 'application/json' })
-      assert.deepEqual(content.Response.headers, { 'content-length': '108' })
+      assert.deepEqual(content.Response.headers, { vary: 'Authorization, Cookie', 'content-length': '108' })
       assert.equal(content.Timing.queuedAtMs, 12)
       assert.equal(content.Timing.startedAtMs, 13)
       assert.equal(content.Timing.sendingMs, 0.5)
@@ -190,7 +196,7 @@ console.log('PASS · work and native debug adapters')
 const expanded = await summarize({
   ...request(page + '/orders?tag=a&tag=b&access_token=PRIVATE_QUERY'),
   requestFormData: async () =>
-    '{"id":9007199254740993,"user":{"password":"PRIVATE_PASSWORD","name":"demo"},"auth":"PRIVATE_AUTH"}',
+    '{"id":9007199254740993,"user":{"password":"PRIVATE_PASSWORD","name":"demo"},"auth":"workspace-role"}',
   resourceSize: 600000,
   requestContentData: async () => ({
     text: JSON.stringify({
@@ -199,7 +205,7 @@ const expanded = await summarize({
         { api_key: 'PRIVATE_KEY', refreshToken: 'PRIVATE_TOKEN' },
         { name: 'Authorization', value: 'PRIVATE_AUTH' },
         { message: 'Bearer PRIVATE_BEARER', log: 'https://demo.example?token=PRIVATE_URL&ok=1' },
-        { extra: '{"secret":"PRIVATE_SECRET"}', cookie: 'PRIVATE_COOKIE' },
+        { extra: '{"clientSecret":"PRIVATE_SECRET"}', cookie: 'PRIVATE_COOKIE' },
         { body: 'x'.repeat(550000), last: 'end-of-response' },
       ],
     }),
@@ -215,7 +221,14 @@ insertRequest({
     assert.equal(sent.Request.query[1][1], 'b')
     assert.equal(sent.Response.body.data.at(-1).body.length, 550000)
     assert.equal(sent.Response.body.data.at(-1).last, 'end-of-response')
+    assert.equal(sent.Request.query[2][1], '[已隐藏]')
+    assert.equal(sent.Request.payload.user.password, '[已隐藏]')
+    assert.equal(sent.Request.payload.auth, 'workspace-role')
     assert.equal(sent.Response.body.data[0].api_key, '[已隐藏]')
+    assert.equal(sent.Response.body.data[0].refreshToken, '[已隐藏]')
+    assert.equal(sent.Response.body.data[1].value, '[已隐藏]')
+    assert.equal(sent.Response.body.data[2].message, '[已隐藏]')
+    assert.equal(sent.Response.body.data[3].cookie, '[已隐藏]')
     return true
   },
 }, expanded, '0000000000000000')
@@ -224,9 +237,10 @@ const form = await summarize({
   requestHeaders: () => [{ name: 'Content-Type', value: 'application/x-www-form-urlencoded' }],
   requestFormData: async () => 'tag=one&tag=two&user%5Bpassword%5D=PRIVATE_PASS',
   mimeType: 'text/plain',
-  requestContentData: async () => ({ text: 'line one\nAuthorization: PRIVATE_AUTH\nline three' }),
+  requestContentData: async () => ({ text: 'line one\nAuthorization: Basic PRIVATE_AUTH\nline three' }),
 }, page)
-assert.doesNotMatch(JSON.stringify(form), /PRIVATE_/)
+assert.deepEqual(form.payload[2], ['user[password]', '[已隐藏]'])
+assert.equal(form.responseBody, 'line one\nAuthorization: [已隐藏]\nline three')
 assert.deepEqual(form.payload.slice(0, 2), [['tag', 'one'], ['tag', 'two']])
 assert.match(form.responseBody, /line three$/)
 const missing = await summarize({
@@ -236,4 +250,35 @@ const missing = await summarize({
 }, page)
 assert(missing.payloadNote && missing.responseNote)
 assert.doesNotMatch(JSON.stringify(missing), /PRIVATE_/)
-console.log('PASS · identical draft and sent snapshots, large response, form fields and credential redaction')
+console.log('PASS · identical draft and sent snapshots, large response, filtered form fields and filtered headers')
+
+const business = {
+  key: 'scope', sid: 'job-a', auth: 'workspace', signature: 'signed', publicKey: 'public',
+  id: 20, requestId: 'req', tokenCount: 42, tokenLimit: 100, passwordPolicy: 'strict',
+  secretName: 'config', name: 'example', phone: '123', email: 'demo@example.org',
+}
+const nested = await summarize({
+  ...request(page + '/api/job/GetJobList?key=scope&sid=job-a&Access_Token=PRIVATE_QUERY'),
+  requestFormData: async () => JSON.stringify({
+    filters: [{ key: 'scope', values: ['own'] }, { key: 'api-key', values: ['PRIVATE_KEY'] }],
+    ...business, credentials: { password: 'PRIVATE_PASSWORD' },
+  }),
+  requestContentData: async () => ({
+    text: JSON.stringify({
+      data: { list: [business, { sid: 'job-b', accessToken: 'PRIVATE_ACCESS', 令牌: 'PRIVATE_TOKEN' }] },
+      note: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.signature',
+      pem: '-----BEGIN RSA PRIVATE KEY-----\nPRIVATE_CONTENT\n-----END RSA PRIVATE KEY-----',
+      field: 'API-KEY', old_password: 'PRIVATE_OLD', 'Session-ID': 'PRIVATE_SESSION',
+    }),
+  }),
+}, page)
+assert.deepEqual(nested.query, [['key', 'scope'], ['sid', 'job-a'], ['Access_Token', '[已隐藏]']])
+assert.deepEqual(nested.payload.filters, [
+  { key: 'scope', values: ['own'] }, { key: 'api-key', values: ['[已隐藏]'] },
+])
+assert.deepEqual(nested.responseBody.data.list[0], business)
+assert.equal(nested.responseBody.data.list[1].sid, 'job-b')
+assert.equal(nested.responseBody.note, '[已隐藏]')
+assert.equal(nested.responseBody.pem, '[已隐藏]')
+assert.doesNotMatch(JSON.stringify(nested), /PRIVATE_/)
+console.log('PASS · preserve GetJobList filter keys, sids and business fields; mask exact credentials')

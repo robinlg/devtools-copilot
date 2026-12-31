@@ -793,7 +793,9 @@ function bind(adapter, bar, active, actions, reveal) {
       reveal()
     }
     log(
-      ok ? '已加入当前草稿 · ' + r.method + ' · HTTP ' + r.httpStatus : '草稿不可编辑，请稍后重试',
+      ok
+        ? '已加入草稿 · ' + r.method + ' · HTTP ' + r.httpStatus + ' · 已过滤常见凭据，发送前请检查原文'
+        : '草稿不可编辑，请稍后重试',
     )
   }
   function nav(e) {

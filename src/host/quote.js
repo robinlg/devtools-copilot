@@ -1,5 +1,5 @@
 // This function is also serialized into the in-memory DevTools module.
-// Keep header allowlists and redact credentials before the snapshot leaves DevTools.
+// Keep the HTTP header allowlists separate from exact body field matching.
 export async function summarize(req, pageOrigin, context = {}) {
   const u = new URL(req.url())
   const method = req.requestMethod
@@ -41,7 +41,8 @@ export async function summarize(req, pageOrigin, context = {}) {
     const result = {}
     for (const { name, value } of Array.isArray(list) ? list : []) {
       if (!allowed.test(name) || typeof value !== 'string' || value.length > 300) continue
-      if (/[\r\n]|bearer\s|https?:\/\/|[?@]|[a-z0-9_-]{40}/i.test(value)) continue
+      if (/[\r\n]|\b(?:bearer|basic)\s|https?:\/\/|[?@]|[a-z0-9_-]{40}/i.test(value)) continue
+      if (/(?:password|passwd|pwd|token|secret|api[-_]?key|authorization|cookie|session[-_]?id)\s*[:=]/i.test(value)) continue
       result[name.toLowerCase()] = value
     }
     return result
@@ -105,44 +106,59 @@ export async function summarize(req, pageOrigin, context = {}) {
   }
   // Read the selected Network record only. Never fetch or replay the URL.
   const masked = '[已隐藏]'
-  function credential(key) {
-    const normalized = key.replace(/[-_.\s\[\]]/g, '')
-    return /password|passwd|passphrase|pwd|secret|token|apikey|accesskey|privatekey|authorization|cookie|sessionid|credential|signature|authticket|authcode|authkey|csrf|xsrf|验证码|密码|密钥|令牌|口令/i.test(normalized) ||
-      /^(key|auth|session|otp|captcha|jwt|bearer|sid|pin|pass|xauth|proxyauth|authentication)$/i.test(normalized)
-  }
-  function cleanText(text) {
+  const normalize = (name) => name.toLowerCase().replace(/[-_]/g, '')
+  const fieldsToMask = new Set([
+    'password', 'passwd', 'pwd', 'passphrase', 'oldPassword', 'newPassword', 'confirmPassword',
+    'token', 'accessToken', 'refreshToken', 'idToken', 'authToken', 'jwt',
+    'apiKey', 'secretKey', 'accessKeySecret', 'appSecret', 'clientSecret',
+    'authorization', 'credential', 'credentials', 'bearerToken',
+    'cookie', 'setCookie', 'sessionToken', 'sessionId', 'privateKey', 'privateKeyPem',
+    'captcha', 'verifyCode', 'verificationCode', 'smsCode', 'otp',
+    '密码', '密钥', '私钥', '令牌', '验证码',
+  ].map(normalize))
+  const sensitiveField = (name) => typeof name === 'string' && fieldsToMask.has(normalize(name))
+  function redactText(text) {
     return text
-      .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g, masked)
-      .replace(/\b(?:bearer|basic)\s+[a-z0-9._~+\/=-]+/gi, masked)
-      .replace(/\b(?:eyJ[\w-]+\.[\w-]+\.[\w-]+|sk-[\w-]{16,}|gh[pousr]_[\w-]{20,})/g, masked)
-      .replace(/^([ \t]*(?:(?:set-)?cookie|(?:proxy-)?authorization):)[^\r\n]*/gim, '$1 ' + masked)
-      .replace(/<([\w.-]+)>[^<]*<\/\1>/g, (all, key) =>
-        credential(key) ? '<' + key + '>' + masked + '</' + key + '>' : all)
-      .replace(/(?<![\w.-])(["']?([\w.-]{1,80}|密码|令牌|密钥|口令|验证码)["']?[ \t]*[:=][ \t]*)(?!\/\/)("(?:[^"\\\n]|\\.)*"|'[^'\n]*'|[^\s&,;]+)/g,
-        (all, label, key) => credential(key) ? label + masked : all)
+      .replace(/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|$)/g, masked)
+      .replace(/\bBearer[ \t]+[a-z0-9._~+\/-]+=*/gi, masked)
+      .replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]+/g, masked)
+      .replace(/^([ \t]*(?:authorization|cookie|set-cookie)[ \t]*:)[^\r\n]*/gim, '$1 ' + masked)
+      .replace(/(?<![\w.-])(["']?([\w-]{1,80}|密码|令牌|密钥|私钥|验证码)["']?[ \t]*[:=][ \t]*)(?!\/\/)("(?:[^"\\\n]|\\.)*"|'[^'\n]*'|[^\s&,;]+)/g,
+        (all, label, name, value) => {
+          if (!sensitiveField(name)) return all
+          const quote = /^["']/.test(value) ? value[0] : ''
+          return label + quote + masked + quote
+        })
   }
   function params(entries) {
-    // Preserve duplicate keys and ordering, including repeated form fields.
-    return Array.from(entries, ([key, value]) => [key, credential(key) ? masked : cleanText(value)])
+    // Keep duplicate fields in order. Treat user[password] as a nested field.
+    return Array.from(entries, ([key, value]) => [
+      key,
+      key.split(/[.[\]]/).some(sensitiveField) ? masked : redactText(value),
+    ])
   }
   function decode(text, type) {
     if (/application\/x-www-form-urlencoded/i.test(type)) return params(new URLSearchParams(text))
     if (/json/i.test(type) || /^\s*[[{]/.test(text)) {
       try {
         return JSON.parse(text, (key, value, context) => {
-          if (credential(key)) return masked
-          if (value && typeof value === 'object' && 'value' in value &&
-              typeof (value.name ?? value.key) === 'string' && credential(value.name ?? value.key)) value.value = masked
+          if (sensitiveField(key)) return masked
+          // Filter descriptors keep their key, even when the filter selects a credential.
+          if (value && typeof value === 'object' &&
+              (sensitiveField(value.key) || sensitiveField(value.name))) {
+            if (Object.hasOwn(value, 'value')) value.value = masked
+            if (Array.isArray(value.values)) value.values = value.values.map(() => masked)
+          }
           // Large database IDs must survive the round trip through JavaScript.
           if (typeof value === 'number' && Number.isInteger(value) && !Number.isSafeInteger(value))
             return context?.source ?? String(value)
-          return typeof value === 'string' ? cleanText(value) : value
+          return typeof value === 'string' ? redactText(value) : value
         })
       } catch {
         // A server can return a plain error message with a JSON content type.
       }
     }
-    return cleanText(text)
+    return redactText(text)
   }
   const binary = (type) => /^(?:image\/(?!svg)|audio\/|video\/|font\/|application\/(?:octet-stream|pdf|zip|gzip|wasm|x-protobuf|protobuf))/i.test(type)
   if (u.search) detail.query = params(u.searchParams)

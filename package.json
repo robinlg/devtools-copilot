@@ -1,10 +1,10 @@
 {
-  "name": "devtool-bridge",
+  "name": "devtools-copilot",
   "version": "0.12.1",
   "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/robinlg/devtool-bridge.git"
+    "url": "git+https://github.com/robinlg/devtools-copilot.git"
   },
   "type": "module",
   "main": "./plugins/dsh/host/index.js",
@@ -46,5 +46,5 @@
     "test:workbuddy:vsix": "node tests/workbuddy/cdp.cjs --vsix",
     "test:workbuddy:cdp": "node tests/workbuddy/cdp.cjs --internal"
   },
-  "displayName": "DevTool Bridge"
+  "displayName": "DevTools Copilot"
 }

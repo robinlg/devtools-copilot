@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path'
 const root = resolve(import.meta.dirname, '..')
 const pkg = JSON.parse(readFileSync(join(root, 'plugins/workbuddy/package.json')))
 const out = resolve(process.argv[2] || join(root, 'release'))
-const stage = mkdtempSync(join(tmpdir(), 'devtool-bridge-vsix-'))
+const stage = mkdtempSync(join(tmpdir(), 'devtools-copilot-vsix-'))
 try {
   mkdirSync(out, { recursive: true })
   mkdirSync(join(stage, 'packages/core'), { recursive: true })

@@ -5,13 +5,13 @@ const vscode = require('vscode')
 const { setTimeout: delay } = require('node:timers/promises')
 
 exports.run = async () => {
-  const extension = vscode.extensions.getExtension('robinlg.devtool-bridge')
+  const extension = vscode.extensions.getExtension('robinlg.devtools-copilot')
   assert(extension)
   await extension.activate()
   const run = (id, ...args) => vscode.commands.executeCommand(id, ...args)
   await vscode.extensions.getExtension('Tencent-Cloud.coding-copilot')?.activate()
   const commands = await vscode.commands.getCommands(true)
-  assert(commands.includes('devtoolBridge.pick'))
+  assert(commands.includes('devtoolsCopilot.pick'))
 
   const entry = require('node:path').dirname(extension.packageJSON.main)
   const source = vscode.Uri.joinPath(extension.extensionUri, entry, 'network.mjs')
@@ -43,10 +43,10 @@ exports.run = async () => {
       assert.equal(data.Request.method, 'POST')
       assert.equal(data.Request.payloadNote, 'IDE 未提供请求体')
       assert.match(data.Request.curl, /curl --globoff -X POST/)
-      await run('devtoolBridge.refresh')
-      await run('devtoolBridge.preview', row)
+      await run('devtoolsCopilot.refresh')
+      await run('devtoolsCopilot.preview', row)
       const preview = vscode.window.activeTextEditor?.document
-      assert.equal(preview?.uri.scheme, 'devtool-bridge')
+      assert.equal(preview?.uri.scheme, 'devtools-copilot')
       assert.equal(preview.getText(), text)
       for (let j = 0; j < 30; j++) {
         if ((await vscode.commands.getCommands(true)).includes('tencentcloud.codingcopilot.addToChat')) break

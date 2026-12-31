@@ -1,13 +1,13 @@
-# DevTool Bridge
+# DevTools Copilot
 
-在 Network 面板选中请求，把过滤后的请求和响应加入 AI 对话草稿。DevTool Bridge 提供调试面板和引用能力，[Work Browser](https://github.com/robinlg/work-browser) 提供独立浏览器。
+在 Network 面板选中请求，把过滤后的请求和响应加入 AI 对话草稿。DevTools Copilot 提供调试面板和引用能力，[Work Browser](https://github.com/robinlg/work-browser) 提供独立浏览器。
 
 ## 选择安装方式
 
 | 使用环境 | 需要安装 | 如何引用 |
 | --- | --- | --- |
-| DeepSeek Harness | Work Browser 和 [DevTool Bridge 的 DSH 插件](plugins/dsh/README.md) | 从左栏 **开发者浏览器** 打开网页，按 F12，点击 Network 行末图标。点击草稿卡片可回到原请求 |
-| WorkBuddy Code 自带浏览器 | [DevTool Bridge 扩展](plugins/workbuddy/README.md) · `robinlg.devtool-bridge` | 点击编辑器标签栏的脉冲图标，在旁边的 Network 面板中添加 JSON 代码引用 |
+| DeepSeek Harness | Work Browser 和 [DevTools Copilot 的 DSH 插件](plugins/dsh/README.md) | 从左栏 **开发者浏览器** 打开网页，按 F12，点击 Network 行末图标。点击草稿卡片可回到原请求 |
+| WorkBuddy Code 自带浏览器 | [DevTools Copilot 扩展](plugins/workbuddy/README.md) · `robinlg.devtools-copilot` | 点击编辑器标签栏的脉冲图标，在旁边的 Network 面板中添加 JSON 代码引用 |
 | WorkBuddy Code 独立浏览器 | 只装 Work Browser 的 VSIX，内含本仓库的调试模块 | 运行 **Work Browser: 打开开发者浏览器**，在同一标签页中打开 DevTools。引用后悬停接口名看中文摘要，点击查看全文 |
 
 WorkBuddy Code 的两个入口适用于编辑器模式。独立扩展 0.2.0 的增强面板已适配 macOS 上的 WorkBuddy Code CN 5.1.1 测试版本。若内置资源不匹配，可继续用请求列表和浮窗。工作台模式暂不支持。
@@ -49,6 +49,10 @@ WorkBuddy Code 的两个入口适用于编辑器模式。独立扩展 0.2.0 的�
 
 ## 从旧版迁移
 
-DSH 的 GitHub 直装标识和 npm 构建名统一为 `devtool-bridge`。用于 WorkBuddy Code 自带浏览器的扩展标识为 `robinlg.devtool-bridge`。两个安装包分别维护版本号，只包含各自需要的代码。
+DSH 的 GitHub 直装标识和 npm 构建名统一为 `devtools-copilot`。用于 WorkBuddy Code 自带浏览器的扩展标识为 `robinlg.devtools-copilot`。两个安装包分别维护版本号，只包含各自需要的代码。
 
-旧版 DSH 插件（`dsh-web-devtool` 或 `dsh-plugin-web-devtools`）和旧版 WorkBuddy 扩展（`robinlg.workbuddy-network-quote`）不会自动切换到新标识。请先停用旧版，再安装对应的新包，避免重复入口和快捷键冲突。
+DevTools Copilot 原名 DevTool Bridge。它将网络请求加入 DSH 或 WorkBuddy Code 的 AI 对话，使用时不需要 GitHub Copilot。
+
+- DSH 用户请先停用旧版 `devtool-bridge`、`dsh-web-devtool` 或 `dsh-plugin-web-devtools`，再安装新插件。调试面板会沿用原来的停靠位置和尺寸。
+- WorkBuddy Code 用户请先禁用 `robinlg.devtool-bridge` 或 `robinlg.workbuddy-network-quote`，再安装新 VSIX，避免重复入口或快捷键冲突。自定义命令绑定应从 `devtoolBridge.*` 改为 `devtoolsCopilot.*`。
+- 已有本地克隆可执行 `git remote set-url origin https://github.com/robinlg/devtools-copilot.git`，并将目录改名为 `devtools-copilot`。Work Browser 仓库名和扩展标识保持不变。

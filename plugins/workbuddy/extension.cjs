@@ -3,7 +3,7 @@ const { randomUUID } = require('node:crypto')
 const { createAttachments } = require('./attachment.cjs')
 const { window, workspace, commands, ThemeIcon, Uri } = vscode
 const run = (id, ...args) => commands.executeCommand(id, ...args)
-const scheme = 'devtool-bridge'
+const scheme = 'devtools-copilot'
 const expired = '请求已失效或详情不可用，请刷新后重新选择。'
 const empty = '请在编辑器内置浏览器打开网页并产生请求。工作台窗口的页面不可见。'
 const unsupported = '无法读取网络请求，请检查 WorkBuddy Code IDE 版本及浏览器自动化设置。'
@@ -27,7 +27,7 @@ exports.activate = async function (context) {
   const previews = new Map()
   let rows = [], interval, pending, adding = false
   const sub = (...items) => context.subscriptions.push(...items)
-  const command = (name, callback) => sub(commands.registerCommand('devtoolBridge.' + name, callback))
+  const command = (name, callback) => sub(commands.registerCommand('devtoolsCopilot.' + name, callback))
 
   async function load(row) {
     if (!workspace.getConfiguration('codingcopilot').get('browserAutomation', true)) throw Error('disabled')
@@ -66,7 +66,7 @@ exports.activate = async function (context) {
     provideTextDocumentContent: uri => previews.get(uri.toString())?.text,
   }), workspace.onDidCloseTextDocument(doc => previews.delete(doc.uri.toString())))
 
-  const view = window.createTreeView('devtoolBridge.requests', {
+  const view = window.createTreeView('devtoolsCopilot.requests', {
     treeDataProvider: {
       onDidChangeTreeData: changed.event,
       getChildren: parent => parent ? [] : rows,
@@ -77,7 +77,7 @@ exports.activate = async function (context) {
         item.description = description + ' · ' + row.host
         item.iconPath = new ThemeIcon(row.failed || row.status >= 400 ? 'error' : 'globe',
           new vscode.ThemeColor(row.failed || row.status >= 400 ? 'errorForeground' : 'textLink.foreground'))
-        item.command = { title: '查看快照', command: 'devtoolBridge.preview', arguments: [row] }
+        item.command = { title: '查看快照', command: 'devtoolsCopilot.preview', arguments: [row] }
         return item
       },
       async resolveTreeItem(item, row, token) {

@@ -12,7 +12,7 @@ function apply(ctx) {
   const dock = 'conversation.input.dock'
   ctx.slots.inject(dock, () =>
     ctx.slots.register(
-      { name: dock, id: 'devtool-bridge/actions' },
+      { name: dock, id: 'devtools-copilot/actions' },
       function Dock({ sessionId, inputActions }) {
         const ref = useRef(inputActions)
         ref.current = inputActions

@@ -1,49 +1,49 @@
 {
-  "name": "devtool-bridge",
-  "displayName": "DevTool Bridge",
+  "name": "devtools-copilot",
+  "displayName": "DevTools Copilot",
   "description": "在编辑器内置浏览器旁打开增强版 Network 面板，把脱敏后的请求与响应作为代码片段添加到对话。",
   "publisher": "robinlg",
   "version": "0.2.0",
-  "repository": { "type": "git", "url": "https://github.com/robinlg/devtool-bridge.git" },
+  "repository": { "type": "git", "url": "https://github.com/robinlg/devtools-copilot.git" },
   "engines": { "vscode": "^1.100.0" },
   "categories": ["Other"],
   "extensionKind": ["ui"],
   "main": "./extension.cjs",
   "contributes": {
     "commands": [
-      { "command": "devtoolBridge.openNetwork", "title": "DevTool Bridge: 打开 Network 面板", "icon": "$(pulse)" },
-      { "command": "devtoolBridge.pick", "title": "DevTool Bridge: 搜索网络请求", "icon": "$(search)" },
-      { "command": "devtoolBridge.refresh", "title": "DevTool Bridge: 刷新请求", "icon": "$(refresh)" },
-      { "command": "devtoolBridge.add", "title": "DevTool Bridge: 添加到 WorkBuddy Code 对话", "icon": "$(comment-add)" },
-      { "command": "devtoolBridge.preview", "title": "DevTool Bridge: 查看完整快照", "icon": "$(open-preview)" },
-      { "command": "devtoolBridge.attachPreview", "title": "DevTool Bridge: 引用当前快照到对话", "icon": "$(comment-add)" }
+      { "command": "devtoolsCopilot.openNetwork", "title": "DevTools Copilot: 打开 Network 面板", "icon": "$(pulse)" },
+      { "command": "devtoolsCopilot.pick", "title": "DevTools Copilot: 搜索网络请求", "icon": "$(search)" },
+      { "command": "devtoolsCopilot.refresh", "title": "DevTools Copilot: 刷新请求", "icon": "$(refresh)" },
+      { "command": "devtoolsCopilot.add", "title": "DevTools Copilot: 添加到 WorkBuddy Code 对话", "icon": "$(comment-add)" },
+      { "command": "devtoolsCopilot.preview", "title": "DevTools Copilot: 查看完整快照", "icon": "$(open-preview)" },
+      { "command": "devtoolsCopilot.attachPreview", "title": "DevTools Copilot: 引用当前快照到对话", "icon": "$(comment-add)" }
     ],
     "keybindings": [
-      { "command": "devtoolBridge.openNetwork", "key": "ctrl+alt+shift+n", "mac": "cmd+alt+shift+n" },
-      { "command": "devtoolBridge.pick", "key": "ctrl+alt+shift+r", "mac": "cmd+alt+shift+r" }
+      { "command": "devtoolsCopilot.openNetwork", "key": "ctrl+alt+shift+n", "mac": "cmd+alt+shift+n" },
+      { "command": "devtoolsCopilot.pick", "key": "ctrl+alt+shift+r", "mac": "cmd+alt+shift+r" }
     ],
     "views": {
       "explorer": [
-        { "id": "devtoolBridge.requests", "name": "请求引用", "visibility": "collapsed", "contextualTitle": "请求引用" }
+        { "id": "devtoolsCopilot.requests", "name": "请求引用", "visibility": "collapsed", "contextualTitle": "请求引用" }
       ]
     },
     "menus": {
       "view/title": [
-        { "command": "devtoolBridge.openNetwork", "when": "view == devtoolBridge.requests", "group": "navigation@0" },
-        { "command": "devtoolBridge.pick", "when": "view == devtoolBridge.requests", "group": "navigation@1" },
-        { "command": "devtoolBridge.refresh", "when": "view == devtoolBridge.requests", "group": "navigation@2" }
+        { "command": "devtoolsCopilot.openNetwork", "when": "view == devtoolsCopilot.requests", "group": "navigation@0" },
+        { "command": "devtoolsCopilot.pick", "when": "view == devtoolsCopilot.requests", "group": "navigation@1" },
+        { "command": "devtoolsCopilot.refresh", "when": "view == devtoolsCopilot.requests", "group": "navigation@2" }
       ],
       "view/item/context": [
-        { "command": "devtoolBridge.add", "when": "view == devtoolBridge.requests && viewItem == networkRequest", "group": "inline" }
+        { "command": "devtoolsCopilot.add", "when": "view == devtoolsCopilot.requests && viewItem == networkRequest", "group": "inline" }
       ],
       "editor/title": [
-        { "command": "devtoolBridge.openNetwork", "when": "activeEditor == workbench.input.CodeBuddy.webview || resourceScheme == CodeBuddy || resourceScheme == codebuddy", "group": "navigation@0" },
-        { "command": "devtoolBridge.attachPreview", "when": "resourceScheme == devtool-bridge", "group": "navigation@1" }
+        { "command": "devtoolsCopilot.openNetwork", "when": "activeEditor == workbench.input.CodeBuddy.webview || resourceScheme == CodeBuddy || resourceScheme == codebuddy", "group": "navigation@0" },
+        { "command": "devtoolsCopilot.attachPreview", "when": "resourceScheme == devtools-copilot", "group": "navigation@1" }
       ],
       "commandPalette": [
-        { "command": "devtoolBridge.add", "when": "false" },
-        { "command": "devtoolBridge.preview", "when": "false" },
-        { "command": "devtoolBridge.attachPreview", "when": "resourceScheme == devtool-bridge" }
+        { "command": "devtoolsCopilot.add", "when": "false" },
+        { "command": "devtoolsCopilot.preview", "when": "false" },
+        { "command": "devtoolsCopilot.attachPreview", "when": "resourceScheme == devtools-copilot" }
       ]
     }
   }

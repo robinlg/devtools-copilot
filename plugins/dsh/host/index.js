@@ -5,7 +5,7 @@ export function apply(ctx) {
   ctx.effect(
     () =>
       ctx.connection.fetch.register({
-        path: '/api/devtool-bridge',
+        path: '/api/devtools-copilot',
         methods: ['POST'],
         requestBody: 'buffered',
         async fetch(req) {
@@ -38,13 +38,13 @@ export function apply(ctx) {
           }
         },
       }),
-    'DevTool Bridge routes',
+    'DevTools Copilot routes',
   )
   ctx.effect(
     () => () => {
       for (const b of active.values()) b.then((v) => v.close()).catch(() => {})
       active.clear()
     },
-    'DevTool Bridge cleanup',
+    'DevTools Copilot cleanup',
   )
 }

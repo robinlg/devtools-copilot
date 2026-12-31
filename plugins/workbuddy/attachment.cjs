@@ -11,7 +11,7 @@ exports.createAttachments = function (vscode) {
     async add(name, text) {
       const command = 'tencentcloud.codingcopilot.addToChat'
       if (!(await vscode.commands.getCommands(true)).includes(command)) throw Error('unsupported')
-      directory ??= fs.mkdtemp(path.join(os.tmpdir(), 'devtool-bridge-'))
+      directory ??= fs.mkdtemp(path.join(os.tmpdir(), 'devtools-copilot-'))
       const file = path.join(await directory, name.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 48)
         + '-' + randomUUID().slice(0, 8) + '.json')
       await fs.writeFile(file, text, { flag: 'wx', mode: 0o600 })

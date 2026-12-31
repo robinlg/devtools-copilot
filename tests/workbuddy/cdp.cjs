@@ -27,7 +27,7 @@ if (require.main === module) {
   try {
     if (vsix) {
       const version = require('../../plugins/workbuddy/package.json').version
-      const zip = path.join(root, 'release', 'devtool-bridge-' + version + '.vsix')
+      const zip = path.join(root, 'release', 'devtools-copilot-' + version + '.vsix')
       require('node:child_process').execFileSync('unzip', ['-q', zip, '-d', dir])
       // Test-only copy. Exercise the real command and click, capturing the quote locally.
       const file = path.join(dir, 'extension/packages/devtools/server.js')
@@ -102,10 +102,20 @@ exports.run = async () => {
     assert(tab?.ok, 'fixture tab did not open')
     if (path.basename(profile) === 'vsix') {
       const file = path.join(profile, 'quote.json')
-      await delay(1500)
-      const ext = vscode.extensions.getExtension('robinlg.devtool-bridge')
-      assert(ext.packageJSON.contributes.menus['editor/title'].some(item => item.command === 'devtoolBridge.openNetwork'))
-      await vscode.commands.executeCommand('devtoolBridge.openNetwork')
+      // A cold IDE can return from newTab before the HTTP tab is selectable.
+      let ready = false
+      for (let i = 0; i < 40 && !ready; i++) {
+        await delay(250)
+        const tabs = await run('listTabs')
+        const fixture = tabs.tabs?.find(t => t.viewId && t.url === site + '/')
+        if (!fixture) continue
+        const traffic = await run('network', { viewId: fixture.viewId, action: 'list' })
+        ready = traffic.requests?.some(r => r.url === site + '/fixture/orders?token=TEST_QUERY' && r.status === 200)
+      }
+      assert(ready, 'fixture request not recorded in the IDE')
+      const ext = vscode.extensions.getExtension('robinlg.devtools-copilot')
+      assert(ext.packageJSON.contributes.menus['editor/title'].some(item => item.command === 'devtoolsCopilot.openNetwork'))
+      await vscode.commands.executeCommand('devtoolsCopilot.openNetwork')
       for (let i = 0; i < 60 && !fs.existsSync(file); i++) await delay(250)
       assert(!fs.existsSync(path.join(profile, 'DevToolsActivePort')))
       assert(fs.existsSync(file), 'no quote from VSIX')
@@ -120,7 +130,7 @@ exports.run = async () => {
     }
     if (debug || internal) {
       // Splitting the editor can recreate the guest target. Resolve it after layout settles.
-      panel = vscode.window.createWebviewPanel('wbDevToolsTest', 'DevTool Bridge Network Test',
+      panel = vscode.window.createWebviewPanel('wbDevToolsTest', 'DevTools Copilot Network Test',
         vscode.ViewColumn.Beside, { enableScripts: true, localResourceRoots: [] })
       panel.webview.html = '<html><body>Preparing test</body></html>'
     }

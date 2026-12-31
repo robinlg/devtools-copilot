@@ -13,7 +13,7 @@ if (process.env.GITHUB_REF_TYPE === 'tag') {
 }
 // GitHub, local links and npm now load the same bundle and client ID.
 const patch = read(join(root, 'cordis.patch.yml'))
-assert.equal(pkg.name, 'devtool-bridge')
+assert.equal(pkg.name, 'devtools-copilot')
 assert.equal(pkg.repository.url, 'git+https://github.com/robinlg/' + pkg.name + '.git')
 assert.ok(patch.includes('id: ' + pkg.name + '\n'))
 assert.ok(patch.includes('name: ' + pkg.name + '\n'))

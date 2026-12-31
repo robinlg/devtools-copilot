@@ -1,4 +1,4 @@
-# DevTool Bridge · WorkBuddy Code
+# DevTools Copilot · WorkBuddy Code
 
 在 **WorkBuddy Code IDE 编辑器模式**下打开增强版 Network 面板，将选中的请求和响应作为 JSON 代码引用放到当前对话草稿。工作台窗口暂不支持。
 
@@ -6,8 +6,8 @@
 
 ## 打开增强面板
 
-1. 从扩展视图的「…」菜单选择「从 VSIX 安装」，选择 `devtool-bridge-0.2.0.vsix`，按提示重新加载窗口。0.1.0 可直接升级。使用旧标识 `robinlg.workbuddy-network-quote` 的用户请先停用旧扩展。
-2. 在编辑器内置浏览器中打开网页。点击**标签栏右上角、拆分编辑器左边的脉冲图标**。如空间不足，请查看同一行的「…」菜单。也可按 **⌘⌥⇧N**（Windows 或 Linux 使用 **Ctrl+Alt+Shift+N**），或运行「DevTool Bridge: 打开 Network 面板」。
+1. 从扩展视图的「…」菜单选择「从 VSIX 安装」，选择 `devtools-copilot-0.2.0.vsix`，按提示重新加载窗口。新标识为 `robinlg.devtools-copilot`。若安装过 `robinlg.devtool-bridge` 或 `robinlg.workbuddy-network-quote`，请先禁用旧扩展。
+2. 在编辑器内置浏览器中打开网页。点击**标签栏右上角、拆分编辑器左边的脉冲图标**。如空间不足，请查看同一行的「…」菜单。也可按 **⌘⌥⇧N**（Windows 或 Linux 使用 **Ctrl+Alt+Shift+N**），或运行「DevTools Copilot: 打开 Network 面板」。
 3. 如有多个网页，请选择目标标签。在侧边 Network 面板中悬停请求行，点击名称列末尾的引用图标。检查对话框中的 JSON 代码引用及目标会话，再手动发送。
 4. 页面刷新、导航或目标失效时，点击「重新连接」。关闭面板可停止轮询。
 
@@ -19,7 +19,7 @@
 
 ## 请求列表和预览
 
-1. 按 **⌘⌥⇧R**（Windows / Linux 使用 **Ctrl+Alt+Shift+R**），或在命令面板运行「DevTool Bridge: 搜索网络请求」。按路径、域名、状态码、时间或类型筛选。列表按发起时间倒序显示，各标签页最多取 200 条。
+1. 按 **⌘⌥⇧R**（Windows / Linux 使用 **Ctrl+Alt+Shift+R**），或在命令面板运行「DevTools Copilot: 搜索网络请求」。按路径、域名、状态码、时间或类型筛选。列表按发起时间倒序显示，各标签页最多取 200 条。
 2. **回车**打开只读 JSON 快照。核对后，点击编辑器标题栏的对话图标添加代码引用。也可直接点击浮窗行末的对话图标。
 3. 在资源管理器中展开「请求引用」可悬停预览，单击打开完整快照，行末图标用于引用。展开时每 4 秒刷新列表。页面重新加载或请求失效后请重新选择。
 

@@ -2,6 +2,17 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { quoteText } from '../../packages/core/quote.mjs'
+const settings = new Map([['devtool-bridge.dock.v1', JSON.stringify({ side: 'left', left: 36 })]])
+const preferences = runInNewContext(
+  readFileSync(new URL('../../plugins/dsh/client/dock.js', import.meta.url), 'utf8') + ';dockPreferences',
+  { localStorage: { getItem: key => settings.get(key) } },
+)
+assert.equal(preferences().side, 'left')
+assert.equal(preferences().left, 36)
+settings.set('devtools-copilot.dock.v1', JSON.stringify({ side: 'right' }))
+assert.equal(preferences().side, 'right')
+console.log('PASS · retain legacy dock preferences until new preferences are saved')
+
 const insertRequest = runInNewContext(
   readFileSync(new URL('../../plugins/dsh/client/cards.js', import.meta.url), 'utf8') + ';insertRequest', { quoteText },
 )

@@ -1,4 +1,4 @@
-# DevTool Bridge · DeepSeek Harness
+# DevTools Copilot · DeepSeek Harness
 
 在 DeepSeek Harness 的开发者浏览器中打开 Chromium DevTools。找到失败的请求后，点击 Network 行末的引用按钮，就能把请求和响应放进当前会话草稿。
 
@@ -8,7 +8,7 @@
 
 ## 安装
 
-请先安装 Work Browser，再安装 DevTool Bridge。Work Browser 的新构建名为 `work-browser`，目前 npm 已发布的浏览器包名为 `dsh-plugin-dev-browser`。同一插件只启用一个来源。DevTool Bridge 发布到 npm 后，可在 DSH 的 **插件 → 添加插件** 中选择 **npm 官方源**，输入 `devtool-bridge` 安装。
+请先安装 Work Browser，再安装 DevTools Copilot。Work Browser 的新构建名为 `work-browser`，目前 npm 已发布的浏览器包名为 `dsh-plugin-dev-browser`。从 DevTool Bridge 迁移时，请先停用 `devtool-bridge`，再安装新插件。DevTools Copilot 发布到 npm 后，可在 DSH 的 **插件 → 添加插件** 中选择 **npm 官方源**，输入 `devtools-copilot` 安装。
 
 ### 通过 GitHub 安装
 
@@ -23,7 +23,7 @@
 2. 再次打开 **添加插件**，将以下地址粘贴到顶部输入框，安装源保持默认，点击 **安装 → 立即启用**。如果 DSH 提示重启，请按提示操作。
 
    ```text
-   https://github.com/robinlg/devtool-bridge
+   https://github.com/robinlg/devtools-copilot
    ```
 
 3. 从左栏 **开发者浏览器** 打开 HTTP 或 HTTPS 网页。首次打开需等待浏览器下载并校验 Electron 运行环境。
@@ -98,7 +98,7 @@ npm run build
 npm test
 ```
 
-将 [Work Browser](https://github.com/robinlg/work-browser) 克隆到与 `devtool-bridge` 同级的 `work-browser` 目录。在两个仓库中分别执行 `npm run build` 后再联调。
+将 [Work Browser](https://github.com/robinlg/work-browser) 克隆到与 `devtools-copilot` 同级的 `work-browser` 目录。在两个仓库中分别执行 `npm run build` 后再联调。
 
 | 命令 | 用途 |
 | --- | --- |

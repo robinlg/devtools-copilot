@@ -26,7 +26,7 @@ function html(url, status = '') {
         api.postMessage(e.data)
     })
   </script>
-  ${url ? '<iframe title="DevTool Bridge Network" src="' + url + '"></iframe>' : '<p>' + status + '</p>'}
+  ${url ? '<iframe title="DevTools Copilot Network" src="' + url + '"></iframe>' : '<p>' + status + '</p>'}
   </body></html>`
 }
 
@@ -48,11 +48,11 @@ exports.createNetworkPanel = function (vscode, attach) {
       if (!tabs.length) return void window.showInformationMessage('请先在编辑器内置浏览器中打开 HTTP 或 HTTPS 网页。')
       const tab = tabs.length === 1 ? tabs[0] : (await window.showQuickPick(
         tabs.map((t, i) => ({ label: t.title || new URL(t.url).host, description: new URL(t.url).origin,
-          detail: '标签页 ' + (i + 1), tab: t })), { title: 'DevTool Bridge · 选择浏览器标签页' }))?.tab
+          detail: '标签页 ' + (i + 1), tab: t })), { title: 'DevTools Copilot · 选择浏览器标签页' }))?.tab
       if (!tab) return
       const site = new URL(tab.url).origin
       if (!current) {
-        const panel = window.createWebviewPanel('devtoolBridge.network', 'DevTool Bridge · Network',
+        const panel = window.createWebviewPanel('devtoolsCopilot.network', 'DevTools Copilot · Network',
           vscode.ViewColumn.Beside, { enableScripts: true, localResourceRoots: [], retainContextWhenHidden: true })
         current = { panel }
         panel.onDidDispose(() => {
@@ -64,7 +64,7 @@ exports.createNetworkPanel = function (vscode, attach) {
         panel.webview.onDidReceiveMessage(async message => {
           if (current?.panel !== panel) return
           if (message.type === 'refresh') return open()
-          if (message.type === 'list') return commands.executeCommand('devtoolBridge.pick')
+          if (message.type === 'list') return commands.executeCommand('devtoolsCopilot.pick')
           if (message.type === 'web-devtool:close') return panel.dispose()
           if (message.type === 'web-devtool:error') {
             return void window.showWarningMessage('请求无法引用，请检查请求类型或脱敏限制。')

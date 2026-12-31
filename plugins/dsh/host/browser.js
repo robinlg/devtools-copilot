@@ -1,5 +1,5 @@
 import { attachBridge, attachLocal, validateOrigin } from '../../../packages/devtools/connection.js'
-import { customizeDock } from './dock.js'
+import { customizeDock } from '../../../packages/dock/menu.js'
 
 const options = { title: '添加到 DSH 当前会话', customizeDock }
 

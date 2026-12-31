@@ -25,8 +25,9 @@ try {
     'scripts/build-dsh.cjs',
     'packages/core/quote.mjs',
     ...['connection', 'network', 'request', 'server'].map(name => 'packages/devtools/' + name + '.js'),
-    ...['browser', 'dock', 'index'].map(name => 'plugins/dsh/host/' + name + '.js'),
-    ...['cards.js', 'preview.js', 'adapters.js', 'dock.js', 'devtools.js', 'native.js', 'cards.css', 'dock.css']
+    'packages/dock/layout.js', 'packages/dock/layout.css', 'packages/dock/menu.js',
+    ...['browser', 'index'].map(name => 'plugins/dsh/host/' + name + '.js'),
+    ...['cards.js', 'preview.js', 'adapters.js', 'dock.js', 'devtools.js', 'native.js', 'cards.css']
       .map(name => 'plugins/dsh/client/' + name),
   ]
   const vendor = execFileSync('git', ['ls-files', '-z', '--', 'vendor/ws'], { cwd: root, encoding: 'utf8' })
@@ -53,7 +54,7 @@ try {
   delete pkg.private
   delete pkg.scripts
   delete pkg.devDependencies
-  pkg.files = ['cordis.patch.yml', 'dist/client.js', 'plugins/dsh/host', 'packages/core', 'packages/devtools', 'vendor/ws']
+  pkg.files = ['cordis.patch.yml', 'dist/client.js', 'plugins/dsh/host', 'packages/dock/menu.js', 'packages/core', 'packages/devtools', 'vendor/ws']
   writeFileSync(manifest, JSON.stringify(pkg, null, 2) + '\n')
   const out = resolve(process.argv[2] || '.')
   mkdirSync(out, { recursive: true })

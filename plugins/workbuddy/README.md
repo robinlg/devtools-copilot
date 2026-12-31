@@ -2,7 +2,9 @@
 
 在 **WorkBuddy Code IDE 编辑器模式**下打开增强版 Network 面板，将选中的请求和响应作为 JSON 代码引用放到当前对话草稿。工作台窗口暂不支持。
 
-本扩展连接 IDE 自带的浏览器。若希望网页和 DevTools 出现在同一编辑器标签页中，且会话框显示可悬停的接口名，请安装 [Work Browser](https://github.com/robinlg/work-browser) 的 VSIX。该安装包已包含增强版 DevTools，无需另外安装本扩展。
+本扩展连接 IDE 自带的浏览器，增强版 Network 面板在旁边的编辑器分组中打开。拖动分组边界可调整宽度。
+
+若希望在同一标签页中使用 **Dock side** 切换停靠位置、缩放浮窗，并在会话里悬停接口名查看摘要，请安装 [Work Browser VSIX](https://github.com/robinlg/work-browser/tree/main/plugins/workbuddy)。该安装包已包含增强版 DevTools，无需另外安装本扩展。
 
 ## 打开增强面板
 

@@ -4,6 +4,7 @@ import { runInNewContext } from 'node:vm'
 import { quoteText } from '../../packages/core/quote.mjs'
 const settings = new Map([['devtool-bridge.dock.v1', JSON.stringify({ side: 'left', left: 36 })]])
 const preferences = runInNewContext(
+  readFileSync(new URL('../../packages/dock/layout.js', import.meta.url), 'utf8') + '\n' +
   readFileSync(new URL('../../plugins/dsh/client/dock.js', import.meta.url), 'utf8') + ';dockPreferences',
   { localStorage: { getItem: key => settings.get(key) } },
 )

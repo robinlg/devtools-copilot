@@ -8,18 +8,22 @@
 
 ## 安装
 
+在 DSH 的 **插件 → 添加插件** 中选择 **npm 官方源**，输入 `dsh-plugin-web-devtools` 安装。已有本地或 GitHub 版本时，请先停用旧版，只启用一个来源。 需要开发者浏览器时，请先安装 `dsh-plugin-dev-browser`。
+
+### 通过 GitHub 安装
+
 两个插件单独安装。已在 Apple Silicon Mac 和 DeepSeek Harness `0.4.0-rc.2` 上验证。无需手动编译。
 
-1. 在 DSH 打开 **插件 → 添加插件**。如尚未安装 [开发者浏览器](https://github.com/robinlg/dsh-work-browser)，先粘贴以下地址，点击 **安装 → 立即启用**。
+1. 在 DSH 打开 **插件 → 添加插件**。如尚未安装 [开发者浏览器](https://github.com/robinlg/dsh-plugin-dev-browser)，先粘贴以下地址，点击 **安装 → 立即启用**。
 
    ```text
-   https://github.com/robinlg/dsh-work-browser
+   https://github.com/robinlg/dsh-plugin-dev-browser
    ```
 
 2. 再次打开 **添加插件**，将以下地址粘贴到顶部输入框，安装源保持默认，点击 **安装 → 立即启用**。如果 DSH 提示重启，请按提示操作。
 
    ```text
-   https://github.com/robinlg/dsh-web-devtool
+   https://github.com/robinlg/dsh-plugin-web-devtools
    ```
 
 3. 从左栏 **开发者浏览器** 打开 HTTP 或 HTTPS 网页。首次打开需等待浏览器下载并校验 Electron 运行环境。
@@ -94,7 +98,7 @@ npm run build
 npm test
 ```
 
-将 `dsh-work-browser` 放在同级目录，可运行以下命令。
+将 `dsh-plugin-dev-browser` 放在同级目录，可运行以下命令。
 
 | 命令 | 用途 |
 | --- | --- |

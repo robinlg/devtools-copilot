@@ -1,10 +1,11 @@
 {
   "name": "dsh-web-devtool",
+  "npmPackageName": "dsh-plugin-web-devtools",
   "version": "0.12.1",
   "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/robinlg/dsh-web-devtool.git"
+    "url": "git+https://github.com/robinlg/dsh-plugin-web-devtools.git"
   },
   "type": "module",
   "main": "./src/host/index.js",

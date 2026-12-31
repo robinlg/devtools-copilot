@@ -1,0 +1,63 @@
+[data-web-devtool-split]:not([hidden]) {
+  display: grid; place-items: center; flex: none; height: 9px;
+  background: color-mix(in srgb, #8299bb 16%, var(--dsw-alias-bg-base, Canvas)); color: #91a3bb;
+  touch-action: none; user-select: none; cursor: row-resize;
+}
+[data-web-devtool-split]::before {
+  content: ''; width: min(40px, 80%); height: 3px; border-radius: 3px; background: currentColor;
+}
+[data-web-devtool-split]:is(:hover, :active, :focus-visible) { color: #387aef; background: #4285ff20; }
+[data-web-devtool-dock="bottom"] > [data-web-devtool-panel] {
+  flex: 0 0 var(--dwd-size); width: 100%;
+}
+/* Reserve auto rows for the toolbar, DevTools notice and up to three
+   native browser warnings. Empty rows collapse. The footer follows the page. */
+:is([data-web-devtool-dock="left"], [data-web-devtool-dock="right"]) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 9px minmax(0, var(--dwd-size));
+  grid-template-areas: ". . ." ". . ." ". . ." ". . ." ". . ." "page split tools" ". . .";
+  grid-template-rows: repeat(5, auto) minmax(0, 1fr) auto;
+}
+:is([data-web-devtool-dock="left"], [data-web-devtool-dock="right"]) > :is(form, [role="status"], [role="alert"], p) { grid-column: 1 / -1; }
+:is([data-web-devtool-dock="left"], [data-web-devtool-dock="right"]) > p { grid-row: 7; }
+:is([data-web-devtool-dock="left"], [data-web-devtool-dock="right"]) > [data-web-devtool-content] { grid-area: page; min-width: 0; }
+:is([data-web-devtool-dock="left"], [data-web-devtool-dock="right"]) > [data-web-devtool-split] {
+  grid-area: split; height: auto; width: 9px; cursor: col-resize;
+}
+:is([data-web-devtool-dock="left"], [data-web-devtool-dock="right"]) > [data-web-devtool-split]::before { height: min(40px, 80%); width: 3px; }
+:is([data-web-devtool-dock="left"], [data-web-devtool-dock="right"]) > [data-web-devtool-panel] { grid-area: tools; width: 100%; height: 100%; }
+[data-web-devtool-dock="left"] {
+  grid-template-columns: minmax(0, var(--dwd-size)) 9px minmax(0, 1fr);
+  grid-template-areas: ". . ." ". . ." ". . ." ". . ." ". . ." "tools split page" ". . .";
+}
+[data-web-devtool-panel] {
+  display: flex; flex-direction: column; min-width: 0; min-height: 0;
+}
+[data-web-devtool-frame] { flex: 1; width: 100%; }
+[data-web-devtool-dock="undocked"] { position: relative; }
+[data-web-devtool-dock="undocked"] > [data-web-devtool-panel] {
+  position: absolute; z-index: 5; overflow: hidden; border-radius: 10px;
+  background: var(--dsw-alias-background-primary, Canvas); color: var(--dsw-alias-label-primary, CanvasText);
+  box-shadow: 0 0 0 1px #72819952, 0 8px 32px #16263c38, 0 2px 6px #16263c18;
+}
+[data-web-devtool-move], [data-web-devtool-resize] {
+  touch-action: none; user-select: none; -webkit-app-region: no-drag;
+}
+[data-web-devtool-move] {
+  flex: none; padding: 0 32px 0 12px; font: 500 12px/30px system-ui; cursor: grab;
+  border-bottom: 1px solid #8299bb40; background: #8299bb12;
+}
+[data-web-devtool-move]:active { cursor: grabbing; }
+[data-web-devtool-move]::after {
+  content: ''; position: absolute; left: 50%; top: 13px; width: 36px;
+  height: 4px; margin-left: -18px; border-radius: 4px; background: #8299bb60;
+}
+[data-web-devtool-move] + button {
+  position: absolute; right: 5px; top: 3px; width: 24px; padding: 0; border: none;
+  background: transparent; color: inherit; border-radius: 5px; cursor: pointer; font: 18px/24px system-ui;
+}
+[data-web-devtool-move] + button:hover { background: #8299bb30; }
+[data-web-devtool-resize] {
+  position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 42%, #8192aa 43% 50%, transparent 51% 61%, #8192aa 62% 69%, transparent 70%);
+}

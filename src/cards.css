@@ -1,0 +1,110 @@
+/* Keep the native inline quote atomic, including its own remove action. */
+[data-composer-quote][data-dsh-request-host] {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+  /* Align with the caret, 2px above the x-height midpoint. Keep the 28px line box. */
+  margin: 0 0 4px;
+  line-height: 0;
+}
+[data-quote-preview][data-dsh-request-card] {
+  --rq-ink: var(--dsw-alias-label-primary);
+  --rq-muted: var(--dsw-alias-label-secondary);
+  --rq-blue: var(--dsw-alias-state-business-primary);
+  display: inline-flex;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  align-items: center;
+  vertical-align: middle;
+  gap: 3px;
+  padding: 1px 2px 1px 8px;
+  border: 1px solid color-mix(in srgb, var(--rq-ink) 11%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--rq-blue) 5%, transparent);
+  color: var(--rq-ink);
+  font:
+    13px/17px system-ui,
+    sans-serif;
+  white-space: normal;
+}
+[data-quote-preview][data-dsh-request-card]:is(:hover, :focus-within) {
+  border-color: var(--rq-blue);
+}
+[data-dsh-request-card] > [data-quote-preview-text] {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  cursor: pointer;
+}
+[data-dsh-request-card] [data-quote-preview-text] > :first-child {
+  display: block;
+  font:
+    550 13px/17px system-ui,
+    sans-serif;
+  color: var(--rq-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+[data-dsh-request-card] [data-quote-preview-text] > :first-child::before {
+  content: '{}';
+  font:
+    600 12px/17px ui-monospace,
+    monospace;
+  color: var(--rq-blue);
+  margin-right: 5px;
+}
+/* Keep the native quote metadata available to the editor and detail popover. */
+[data-dsh-request-card] [data-quote-preview-text] > :not(:first-child) {
+  position: absolute;
+  width: 0;
+  height: 0;
+  padding: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+[data-dsh-request-card] > button {
+  order: 1;
+  align-self: center;
+  width: 20px;
+  height: 20px;
+  color: var(--rq-muted);
+  cursor: pointer;
+}
+[data-dsh-request-card] > button:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: var(--rq-ink);
+}
+[data-dsh-request-card] > button svg:first-child,
+[data-dsh-request-card]:not([data-removable]) > :first-child {
+  display: none;
+}
+[data-dsh-request-card] > button svg:last-child {
+  opacity: 1;
+}
+[data-dsh-request-details] {
+  inset: auto;
+  margin: 0;
+  max-width: min(390px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 12px 14px;
+  font:
+    13px/1.65 system-ui,
+    sans-serif;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  box-shadow: 0 6px 26px #10172a24;
+  border-radius: 12px;
+  background: light-dark(#fff, #26282e);
+  color: light-dark(#20232a, #eef1f7);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+[data-dsh-request-details] strong {
+  display: block;
+  margin-bottom: 5px;
+  color: light-dark(#2053c0, #9abbff);
+}

@@ -1,5 +1,5 @@
 // This function is also serialized into the in-memory DevTools module.
-// Never copy arbitrary header sets, query strings, bodies or page text into a draft.
+// Keep header allowlists and redact credentials before the snapshot leaves DevTools.
 export async function summarize(req, pageOrigin, context = {}) {
   const u = new URL(req.url())
   const method = req.requestMethod
@@ -103,14 +103,95 @@ export async function summarize(req, pageOrigin, context = {}) {
     httpStatus: Number(req.statusCode) || 0,
     elapsedMs: req.duration >= 0 ? Math.round(req.duration * 1000) : undefined,
   }
-  if (req.finished && req.resourceSize < 524288 && /json/i.test(req.mimeType)) {
-    try {
-      const { text } = await req.requestContentData()
-      if (text && text.length < 524288) {
-        const code = JSON.parse(text)?.code
-        if (Number.isSafeInteger(code) && Math.abs(code) < 100000) detail.businessCode = code
+  // Read the selected Network record only. Never fetch or replay the URL.
+  const masked = '[已隐藏]'
+  function credential(key) {
+    const normalized = key.replace(/[-_.\s\[\]]/g, '')
+    return /password|passwd|passphrase|pwd|secret|token|apikey|accesskey|privatekey|authorization|cookie|sessionid|credential|signature|authticket|authcode|authkey|csrf|xsrf|验证码|密码|密钥|令牌|口令/i.test(normalized) ||
+      /^(key|auth|session|otp|captcha|jwt|bearer|sid|pin|pass|xauth|proxyauth|authentication)$/i.test(normalized)
+  }
+  function cleanText(text) {
+    return text
+      .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g, masked)
+      .replace(/\b(?:bearer|basic)\s+[a-z0-9._~+\/=-]+/gi, masked)
+      .replace(/\b(?:eyJ[\w-]+\.[\w-]+\.[\w-]+|sk-[\w-]{16,}|gh[pousr]_[\w-]{20,})/g, masked)
+      .replace(/^([ \t]*(?:(?:set-)?cookie|(?:proxy-)?authorization):)[^\r\n]*/gim, '$1 ' + masked)
+      .replace(/<([\w.-]+)>[^<]*<\/\1>/g, (all, key) =>
+        credential(key) ? '<' + key + '>' + masked + '</' + key + '>' : all)
+      .replace(/(?<![\w.-])(["']?([\w.-]{1,80}|密码|令牌|密钥|口令|验证码)["']?[ \t]*[:=][ \t]*)(?!\/\/)("(?:[^"\\\n]|\\.)*"|'[^'\n]*'|[^\s&,;]+)/g,
+        (all, label, key) => credential(key) ? label + masked : all)
+  }
+  function params(entries) {
+    // Preserve duplicate keys and ordering, including repeated form fields.
+    return Array.from(entries, ([key, value]) => [key, credential(key) ? masked : cleanText(value)])
+  }
+  function decode(text, type) {
+    if (/application\/x-www-form-urlencoded/i.test(type)) return params(new URLSearchParams(text))
+    if (/json/i.test(type) || /^\s*[[{]/.test(text)) {
+      try {
+        return JSON.parse(text, (key, value, context) => {
+          if (credential(key)) return masked
+          if (value && typeof value === 'object' && 'value' in value &&
+              typeof (value.name ?? value.key) === 'string' && credential(value.name ?? value.key)) value.value = masked
+          // Large database IDs must survive the round trip through JavaScript.
+          if (typeof value === 'number' && Number.isInteger(value) && !Number.isSafeInteger(value))
+            return context?.source ?? String(value)
+          return typeof value === 'string' ? cleanText(value) : value
+        })
+      } catch {
+        // A server can return a plain error message with a JSON content type.
       }
-    } catch {} // Some cached responses have no body. The request metadata is still useful.
+    }
+    return cleanText(text)
+  }
+  const binary = (type) => /^(?:image\/(?!svg)|audio\/|video\/|font\/|application\/(?:octet-stream|pdf|zip|gzip|wasm|x-protobuf|protobuf))/i.test(type)
+  if (u.search) detail.query = params(u.searchParams)
+  const requestType = req.requestHeaders?.().find(h => /^content-type$/i.test(h.name))?.value || ''
+  if (/^multipart\/form-data/i.test(requestType)) {
+    try {
+      const fields = await req.formParameters()
+      if (!Array.isArray(fields)) throw Error()
+      detail.payload = params(fields.map(({ name, value }) => [name, value ?? '']))
+      detail.payloadNote = '仅引用表单文本，不含上传文件'
+    } catch {
+      detail.payloadNote = '无法读取上传表单，文件未引用'
+    }
+  } else if (binary(requestType) || /^multipart\//i.test(requestType)) {
+    detail.payloadNote = '文件或二进制请求体未引用'
+  } else if (method === 'GET' || method === 'HEAD') {
+    detail.payloadNote = '无请求体'
+  } else {
+    try {
+      const raw = await req.requestFormData()
+      if (raw == null || raw === '') detail.payloadNote = '无请求体'
+      else detail.payload = decode(raw, requestType)
+    } catch {
+      detail.payloadNote = '无法读取请求体'
+    }
+  }
+
+  const responseType = req.mimeType || detail.responseHeaders['content-type'] || ''
+  if (!req.finished) detail.responseNote = '引用时请求尚未结束'
+  else if (method === 'HEAD' || [204, 205, 304].includes(detail.httpStatus))
+    detail.responseNote = '无响应正文'
+  else if (binary(responseType)) detail.responseNote = '二进制响应未引用'
+  else {
+    try {
+      const content = await req.requestContentData()
+      if (content?.isTextContent === false) detail.responseNote = '二进制响应未引用'
+      else {
+        const text = content?.text
+        if (typeof text !== 'string') detail.responseNote = '无法读取响应正文'
+        else if (!text) detail.responseNote = '无响应正文'
+        else {
+          detail.responseBody = decode(text, responseType)
+          const code = detail.responseBody?.code
+          if (Number.isSafeInteger(code) && Math.abs(code) < 100000) detail.businessCode = code
+        }
+      }
+    } catch {
+      detail.responseNote = '无法读取响应正文'
+    }
   }
   return detail
 }

@@ -108,3 +108,158 @@
   margin-bottom: 5px;
   color: light-dark(#2053c0, #9abbff);
 }
+
+/* Reuse the native 300px hover surface. Only the selected section scrolls. */
+div:has(> [data-quote-popover] + [data-dsh-network-preview]) {
+  width: 300px;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+[data-quote-popover]:has(+ [data-dsh-network-preview]) {
+  display: none;
+}
+[data-dsh-network-preview] {
+  --network-blue: var(--dsw-alias-state-business-primary, light-dark(#185abc, #a8c7fa));
+  --network-muted: var(--dsw-alias-label-secondary, light-dark(#59616e, #bcc4d1));
+  --network-rule: color-mix(in srgb, currentColor 13%, transparent);
+  color: var(--dsw-alias-label-primary, light-dark(#202124, #e8eaed));
+  background: var(--dsw-alias-bg-layer-1, light-dark(#fff, #25272b));
+  font: 12px/18px system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+  height: min(316px, 60vh);
+  min-height: 0;
+  white-space: normal;
+  user-select: text;
+  font-variant-numeric: tabular-nums;
+}
+[data-dsh-network-preview] > :first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px 4px;
+  color: var(--network-muted);
+  white-space: nowrap;
+}
+[data-dsh-network-preview] > :first-child strong {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--dsw-alias-label-primary, light-dark(#202124, #e8eaed));
+  font-size: 13px;
+}
+[data-dsh-network-preview] b,
+[data-dsh-network-preview] [data-status] {
+  font: 600 11px/18px ui-monospace, monospace;
+  border-radius: 4px;
+  padding: 0 5px;
+  color: var(--network-blue);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+[data-dsh-network-preview] [data-status=ok] {
+  color: light-dark(#087348, #81d9ad);
+}
+[data-dsh-network-preview] [data-status=error] {
+  color: light-dark(#b3261e, #ffada6);
+}
+[data-dsh-network-preview] [data-status=redirect] {
+  color: light-dark(#915400, #ffd089);
+}
+[data-dsh-network-preview] [role=tablist] {
+  display: flex;
+  padding: 0 5px;
+  border-bottom: 1px solid var(--network-rule);
+  overflow-x: auto;
+  flex: none;
+}
+[data-dsh-network-preview] button {
+  flex: auto;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font: inherit;
+  font-weight: 500;
+  padding: 6px 4px;
+  cursor: pointer;
+  color: var(--network-muted);
+}
+[data-dsh-network-preview] button:hover {
+  background: color-mix(in srgb, var(--network-blue) 6%, transparent);
+}
+[data-dsh-network-preview] button[aria-selected=true] {
+  color: var(--network-blue);
+  border-bottom-color: currentColor;
+}
+[data-dsh-network-preview] [role=tabpanel] {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px 12px 10px;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+[data-dsh-network-preview] [role=tabpanel][hidden] {
+  display: none;
+}
+[data-dsh-network-preview] [role=tabpanel] > div {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  gap: 8px;
+  padding: 4px 0;
+}
+[data-dsh-network-preview] [aria-label=Initiator] > div {
+  grid-template-columns: 16px 1fr;
+}
+[data-dsh-network-preview] [role=tabpanel] span {
+  color: var(--network-muted);
+}
+[data-dsh-network-preview] code {
+  font: 11.5px/18px ui-monospace, monospace;
+  white-space: pre-wrap;
+}
+[data-dsh-network-preview] [role=tabpanel] strong {
+  display: block;
+  border-top: 1px solid var(--network-rule);
+  margin-top: 5px;
+  padding: 8px 0 2px;
+  font-weight: 600;
+}
+[data-dsh-network-preview] > :first-child button {
+  flex: none;
+  padding: 1px 4px;
+  color: var(--network-blue);
+  border: none;
+  border-radius: 4px;
+}
+[data-dsh-network-preview] [role=tab] {
+  font-size: 11px;
+  padding-inline: 2px;
+}
+[data-dsh-network-preview] pre {
+  margin: 0;
+  padding: 4px 0;
+  font: 11.5px/18px ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  color: inherit;
+  background: none;
+}
+[data-dsh-network-preview] [role=tabpanel] > strong:first-child {
+  border: none;
+  margin: 0;
+  padding-top: 3px;
+}
+[data-dsh-network-preview] [data-network-original] {
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--network-rule);
+  margin-top: 4px;
+  padding: 8px 12px;
+}
+[data-dsh-network-preview] [data-network-original][hidden],
+[data-dsh-network-preview] [data-network-original]:not([hidden]) ~ * {
+  display: none;
+}

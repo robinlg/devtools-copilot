@@ -3,7 +3,7 @@ window.__ModuleLoader__.load({
   id:'dsh-web-devtool', meta:()=>({stylesheets:{}}),
   factory(require){
     const {useRef,useEffect}=require('react')
-    const cardStyles="/* Keep the native inline quote atomic, including its own remove action. */\n[data-composer-quote][data-dsh-request-host] {\n  display: inline-block;\n  max-width: 100%;\n  vertical-align: middle;\n  /* Align with the caret, 2px above the x-height midpoint. Keep the 28px line box. */\n  margin: 0 0 4px;\n  line-height: 0;\n}\n[data-quote-preview][data-dsh-request-card] {\n  --rq-ink: var(--dsw-alias-label-primary);\n  --rq-muted: var(--dsw-alias-label-secondary);\n  --rq-blue: var(--dsw-alias-state-business-primary);\n  display: inline-flex;\n  box-sizing: border-box;\n  width: max-content;\n  max-width: 100%;\n  align-items: center;\n  vertical-align: middle;\n  gap: 3px;\n  padding: 1px 2px 1px 8px;\n  border: 1px solid color-mix(in srgb, var(--rq-ink) 11%, transparent);\n  border-radius: 7px;\n  background: color-mix(in srgb, var(--rq-blue) 5%, transparent);\n  color: var(--rq-ink);\n  font:\n    13px/17px system-ui,\n    sans-serif;\n  white-space: normal;\n}\n[data-quote-preview][data-dsh-request-card]:is(:hover, :focus-within) {\n  border-color: var(--rq-blue);\n}\n[data-dsh-request-card] > [data-quote-preview-text] {\n  display: block;\n  min-width: 0;\n  padding: 0;\n  cursor: pointer;\n}\n[data-dsh-request-card] [data-quote-preview-text] > :first-child {\n  display: block;\n  font:\n    550 13px/17px system-ui,\n    sans-serif;\n  color: var(--rq-ink);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  overflow: hidden;\n}\n[data-dsh-request-card] [data-quote-preview-text] > :first-child::before {\n  content: '{}';\n  font:\n    600 12px/17px ui-monospace,\n    monospace;\n  color: var(--rq-blue);\n  margin-right: 5px;\n}\n/* Keep the native quote metadata available to the editor and detail popover. */\n[data-dsh-request-card] [data-quote-preview-text] > :not(:first-child) {\n  position: absolute;\n  width: 0;\n  height: 0;\n  padding: 0;\n  overflow: hidden;\n  pointer-events: none;\n}\n[data-dsh-request-card] > button {\n  order: 1;\n  align-self: center;\n  width: 20px;\n  height: 20px;\n  color: var(--rq-muted);\n  cursor: pointer;\n}\n[data-dsh-request-card] > button:hover {\n  background: color-mix(in srgb, currentColor 10%, transparent);\n  color: var(--rq-ink);\n}\n[data-dsh-request-card] > button svg:first-child,\n[data-dsh-request-card]:not([data-removable]) > :first-child {\n  display: none;\n}\n[data-dsh-request-card] > button svg:last-child {\n  opacity: 1;\n}\n[data-dsh-request-details] {\n  inset: auto;\n  margin: 0;\n  max-width: min(390px, calc(100vw - 16px));\n  max-height: calc(100vh - 16px);\n  box-sizing: border-box;\n  overflow: auto;\n  padding: 12px 14px;\n  font:\n    13px/1.65 system-ui,\n    sans-serif;\n  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);\n  box-shadow: 0 6px 26px #10172a24;\n  border-radius: 12px;\n  background: light-dark(#fff, #26282e);\n  color: light-dark(#20232a, #eef1f7);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  user-select: text;\n}\n[data-dsh-request-details] strong {\n  display: block;\n  margin-bottom: 5px;\n  color: light-dark(#2053c0, #9abbff);\n}\n\n[data-web-devtool-split]:not([hidden]) {\n  display: grid; place-items: center; flex: none; height: 9px;\n  background: color-mix(in srgb, #8299bb 16%, var(--dsw-alias-bg-base, Canvas)); color: #91a3bb;\n  touch-action: none; user-select: none; cursor: row-resize;\n}\n[data-web-devtool-split]::before {\n  content: ''; width: min(40px, 80%); height: 3px; border-radius: 3px; background: currentColor;\n}\n[data-web-devtool-split]:is(:hover, :active, :focus-visible) { color: #387aef; background: #4285ff20; }\n[data-web-devtool-dock=\"bottom\"] > [data-web-devtool-panel] {\n  flex: 0 0 var(--dwd-size); width: 100%;\n}\n/* Reserve auto rows for the toolbar, DevTools notice and up to three\n   native browser warnings. Empty rows collapse. The footer follows the page. */\n:is([data-web-devtool-dock=\"left\"], [data-web-devtool-dock=\"right\"]) {\n  display: grid !important;\n  grid-template-columns: minmax(0, 1fr) 9px minmax(0, var(--dwd-size));\n  grid-template-areas: \". . .\" \". . .\" \". . .\" \". . .\" \". . .\" \"page split tools\" \". . .\";\n  grid-template-rows: repeat(5, auto) minmax(0, 1fr) auto;\n}\n:is([data-web-devtool-dock=\"left\"], [data-web-devtool-dock=\"right\"]) > :is(form, [role=\"status\"], [role=\"alert\"], p) { grid-column: 1 / -1; }\n:is([data-web-devtool-dock=\"left\"], [data-web-devtool-dock=\"right\"]) > p { grid-row: 7; }\n:is([data-web-devtool-dock=\"left\"], [data-web-devtool-dock=\"right\"]) > [data-web-devtool-content] { grid-area: page; min-width: 0; }\n:is([data-web-devtool-dock=\"left\"], [data-web-devtool-dock=\"right\"]) > [data-web-devtool-split] {\n  grid-area: split; height: auto; width: 9px; cursor: col-resize;\n}\n:is([data-web-devtool-dock=\"left\"], [data-web-devtool-dock=\"right\"]) > [data-web-devtool-split]::before { height: min(40px, 80%); width: 3px; }\n:is([data-web-devtool-dock=\"left\"], [data-web-devtool-dock=\"right\"]) > [data-web-devtool-panel] { grid-area: tools; width: 100%; height: 100%; }\n[data-web-devtool-dock=\"left\"] {\n  grid-template-columns: minmax(0, var(--dwd-size)) 9px minmax(0, 1fr);\n  grid-template-areas: \". . .\" \". . .\" \". . .\" \". . .\" \". . .\" \"tools split page\" \". . .\";\n}\n[data-web-devtool-panel] {\n  display: flex; flex-direction: column; min-width: 0; min-height: 0;\n}\n[data-web-devtool-frame] { flex: 1; width: 100%; }\n[data-web-devtool-dock=\"undocked\"] { position: relative; }\n[data-web-devtool-dock=\"undocked\"] > [data-web-devtool-panel] {\n  position: absolute; z-index: 5; overflow: hidden; border-radius: 10px;\n  background: var(--dsw-alias-background-primary, Canvas); color: var(--dsw-alias-label-primary, CanvasText);\n  box-shadow: 0 0 0 1px #72819952, 0 8px 32px #16263c38, 0 2px 6px #16263c18;\n}\n[data-web-devtool-move], [data-web-devtool-resize] {\n  touch-action: none; user-select: none; -webkit-app-region: no-drag;\n}\n[data-web-devtool-move] {\n  flex: none; padding: 0 32px 0 12px; font: 500 12px/30px system-ui; cursor: grab;\n  border-bottom: 1px solid #8299bb40; background: #8299bb12;\n}\n[data-web-devtool-move]:active { cursor: grabbing; }\n[data-web-devtool-move]::after {\n  content: ''; position: absolute; left: 50%; top: 13px; width: 36px;\n  height: 4px; margin-left: -18px; border-radius: 4px; background: #8299bb60;\n}\n[data-web-devtool-move] + button {\n  position: absolute; right: 5px; top: 3px; width: 24px; padding: 0; border: none;\n  background: transparent; color: inherit; border-radius: 5px; cursor: pointer; font: 18px/24px system-ui;\n}\n[data-web-devtool-move] + button:hover { background: #8299bb30; }\n[data-web-devtool-resize] {\n  position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize;\n  background: linear-gradient(135deg, transparent 42%, #8192aa 43% 50%, transparent 51% 61%, #8192aa 62% 69%, transparent 70%);\n}\n"
+    const cardStyles="/* Keep the native inline quote atomic, including its own remove action. */\n[data-composer-quote][data-dsh-request-host] {\n  display: inline-block;\n  max-width: 100%;\n  vertical-align: middle;\n  /* Align with the caret, 2px above the x-height midpoint. Keep the 28px line box. */\n  margin: 0 0 4px;\n  line-height: 0;\n}\n[data-quote-preview][data-dsh-request-card] {\n  --rq-ink: var(--dsw-alias-label-primary);\n  --rq-muted: var(--dsw-alias-label-secondary);\n  --rq-blue: var(--dsw-alias-state-business-primary);\n  display: inline-flex;\n  box-sizing: border-box;\n  width: max-content;\n  max-width: 100%;\n  align-items: center;\n  vertical-align: middle;\n  gap: 3px;\n  padding: 1px 2px 1px 8px;\n  border: 1px solid color-mix(in srgb, var(--rq-ink) 11%, transparent);\n  border-radius: 7px;\n  background: color-mix(in srgb, var(--rq-blue) 5%, transparent);\n  color: var(--rq-ink);\n  font:\n    13px/17px system-ui,\n    sans-serif;\n  white-space: normal;\n}\n[data-quote-preview][data-dsh-request-card]:is(:hover, :focus-within) {\n  border-color: var(--rq-blue);\n}\n[data-dsh-request-card] > [data-quote-preview-text] {\n  display: block;\n  min-width: 0;\n  padding: 0;\n  cursor: pointer;\n}\n[data-dsh-request-card] [data-quote-preview-text] > :first-child {\n  display: block;\n  font:\n    550 13px/17px system-ui,\n    sans-serif;\n  color: var(--rq-ink);\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  overflow: hidden;\n}\n[data-dsh-request-card] [data-quote-preview-text] > :first-child::before {\n  content: '{}';\n  font:\n    600 12px/17px ui-monospace,\n    monospace;\n  color: var(--rq-blue);\n  margin-right: 5px;\n}\n/* Keep the native quote metadata available to the editor and detail popover. */\n[data-dsh-request-card] [data-quote-preview-text] > :not(:first-child) {\n  position: absolute;\n  width: 0;\n  height: 0;\n  padding: 0;\n  overflow: hidden;\n  pointer-events: none;\n}\n[data-dsh-request-card] > button {\n  order: 1;\n  align-self: center;\n  width: 20px;\n  height: 20px;\n  color: var(--rq-muted);\n  cursor: pointer;\n}\n[data-dsh-request-card] > button:hover {\n  background: color-mix(in srgb, currentColor 10%, transparent);\n  color: var(--rq-ink);\n}\n[data-dsh-request-card] > button svg:first-child,\n[data-dsh-request-card]:not([data-removable]) > :first-child {\n  display: none;\n}\n[data-dsh-request-card] > button svg:last-child {\n  opacity: 1;\n}\n[data-dsh-request-details] {\n  inset: auto;\n  margin: 0;\n  max-width: min(390px, calc(100vw - 16px));\n  max-height: calc(100vh - 16px);\n  box-sizing: border-box;\n  overflow: auto;\n  padding: 12px 14px;\n  font:\n    13px/1.65 system-ui,\n    sans-serif;\n  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);\n  box-shadow: 0 6px 26px #10172a24;\n  border-radius: 12px;\n  background: light-dark(#fff, #26282e);\n  color: light-dark(#20232a, #eef1f7);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  user-select: text;\n}\n[data-dsh-request-details] strong {\n  display: block;\n  margin-bottom: 5px;\n  color: light-dark(#2053c0, #9abbff);\n}\n\n/* Reuse the native 300px hover surface. Only the selected section scrolls. */\ndiv:has(> [data-quote-popover] + [data-dsh-network-preview]) {\n  width: 300px;\n  padding: 0;\n  overflow: hidden;\n  display: flex;\n  flex-direction: column;\n}\n[data-quote-popover]:has(+ [data-dsh-network-preview]) {\n  display: none;\n}\n[data-dsh-network-preview] {\n  --network-blue: var(--dsw-alias-state-business-primary, light-dark(#185abc, #a8c7fa));\n  --network-muted: var(--dsw-alias-label-secondary, light-dark(#59616e, #bcc4d1));\n  --network-rule: color-mix(in srgb, currentColor 13%, transparent);\n  color: var(--dsw-alias-label-primary, light-dark(#202124, #e8eaed));\n  background: var(--dsw-alias-bg-layer-1, light-dark(#fff, #25272b));\n  font: 12px/18px system-ui, sans-serif;\n  display: flex;\n  flex-direction: column;\n  height: min(316px, 60vh);\n  min-height: 0;\n  white-space: normal;\n  user-select: text;\n  font-variant-numeric: tabular-nums;\n}\n[data-dsh-network-preview] > :first-child {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  padding: 10px 12px 4px;\n  color: var(--network-muted);\n  white-space: nowrap;\n}\n[data-dsh-network-preview] > :first-child strong {\n  flex: 1;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  color: var(--dsw-alias-label-primary, light-dark(#202124, #e8eaed));\n  font-size: 13px;\n}\n[data-dsh-network-preview] b,\n[data-dsh-network-preview] [data-status] {\n  font: 600 11px/18px ui-monospace, monospace;\n  border-radius: 4px;\n  padding: 0 5px;\n  color: var(--network-blue);\n  background: color-mix(in srgb, currentColor 10%, transparent);\n}\n[data-dsh-network-preview] [data-status=ok] {\n  color: light-dark(#087348, #81d9ad);\n}\n[data-dsh-network-preview] [data-status=error] {\n  color: light-dark(#b3261e, #ffada6);\n}\n[data-dsh-network-preview] [data-status=redirect] {\n  color: light-dark(#915400, #ffd089);\n}\n[data-dsh-network-preview] [role=tablist] {\n  display: flex;\n  padding: 0 5px;\n  border-bottom: 1px solid var(--network-rule);\n  overflow-x: auto;\n  flex: none;\n}\n[data-dsh-network-preview] button {\n  flex: auto;\n  background: none;\n  border: 0;\n  border-bottom: 2px solid transparent;\n  border-radius: 0;\n  font: inherit;\n  font-weight: 500;\n  padding: 6px 4px;\n  cursor: pointer;\n  color: var(--network-muted);\n}\n[data-dsh-network-preview] button:hover {\n  background: color-mix(in srgb, var(--network-blue) 6%, transparent);\n}\n[data-dsh-network-preview] button[aria-selected=true] {\n  color: var(--network-blue);\n  border-bottom-color: currentColor;\n}\n[data-dsh-network-preview] [role=tabpanel] {\n  overflow: auto;\n  overscroll-behavior: contain;\n  padding: 6px 12px 10px;\n  overflow-wrap: anywhere;\n  scrollbar-width: thin;\n}\n[data-dsh-network-preview] [role=tabpanel][hidden] {\n  display: none;\n}\n[data-dsh-network-preview] [role=tabpanel] > div {\n  display: grid;\n  grid-template-columns: 35% 1fr;\n  gap: 8px;\n  padding: 4px 0;\n}\n[data-dsh-network-preview] [aria-label=Initiator] > div {\n  grid-template-columns: 16px 1fr;\n}\n[data-dsh-network-preview] [role=tabpanel] span {\n  color: var(--network-muted);\n}\n[data-dsh-network-preview] code {\n  font: 11.5px/18px ui-monospace, monospace;\n  white-space: pre-wrap;\n}\n[data-dsh-network-preview] [role=tabpanel] strong {\n  display: block;\n  border-top: 1px solid var(--network-rule);\n  margin-top: 5px;\n  padding: 8px 0 2px;\n  font-weight: 600;\n}\n[data-dsh-network-preview] > :first-child button {\n  flex: none;\n  padding: 1px 4px;\n  color: var(--network-blue);\n  border: none;\n  border-radius: 4px;\n}\n[data-dsh-network-preview] [role=tab] {\n  font-size: 11px;\n  padding-inline: 2px;\n}\n[data-dsh-network-preview] pre {\n  margin: 0;\n  padding: 4px 0;\n  font: 11.5px/18px ui-monospace, monospace;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  user-select: text;\n  color: inherit;\n  background: none;\n}\n[data-dsh-network-preview] [role=tabpanel] > strong:first-child {\n  border: none;\n  margin: 0;\n  padding-top: 3px;\n}\n[data-dsh-network-preview] [data-network-original] {\n  overflow: auto;\n  overscroll-behavior: contain;\n  border-top: 1px solid var(--network-rule);\n  margin-top: 4px;\n  padding: 8px 12px;\n}\n[data-dsh-network-preview] [data-network-original][hidden],\n[data-dsh-network-preview] [data-network-original]:not([hidden]) ~ * {\n  display: none;\n}\n\n[data-web-devtool-split]:not([hidden]) {\n  display: grid; place-items: center; flex: none; height: 9px;\n  background: color-mix(in srgb, #8299bb 16%, var(--dsw-alias-bg-base, Canvas)); color: #91a3bb;\n  touch-action: none; user-select: none; cursor: row-resize;\n}\n[data-web-devtool-split]::before {\n  content: ''; width: min(40px, 80%); height: 3px; border-radius: 3px; background: currentColor;\n}\n[data-web-devtool-split]:is(:hover, :active, :focus-visible) { color: #387aef; background: #4285ff20; }\n[data-web-devtool-dock=\"bottom\"] > [data-web-devtool-panel] {\n  flex: 0 0 var(--dwd-size); width: 100%;\n}\n/* Reserve auto rows for the toolbar, DevTools notice and up to three\n   native browser warnings. Empty rows collapse. The footer follows the page. */\n:is([data-web-devtool-dock=\"left\"], [data-web-devtool-dock=\"right\"]) {\n  display: grid !important;\n  grid-template-columns: minmax(0, 1fr) 9px minmax(0, var(--dwd-size));\n  grid-template-areas: \". . .\" \". . .\" \". . .\" \". . .\" \". . .\" \"page split tools\" \". . .\";\n  grid-template-rows: repeat(5, auto) minmax(0, 1fr) auto;\n}\n:is([data-web-devtool-dock=\"left\"], [data-web-devtool-dock=\"right\"]) > :is(form, [role=\"status\"], [role=\"alert\"], p) { grid-column: 1 / -1; }\n:is([data-web-devtool-dock=\"left\"], [data-web-devtool-dock=\"right\"]) > p { grid-row: 7; }\n:is([data-web-devtool-dock=\"left\"], [data-web-devtool-dock=\"right\"]) > [data-web-devtool-content] { grid-area: page; min-width: 0; }\n:is([data-web-devtool-dock=\"left\"], [data-web-devtool-dock=\"right\"]) > [data-web-devtool-split] {\n  grid-area: split; height: auto; width: 9px; cursor: col-resize;\n}\n:is([data-web-devtool-dock=\"left\"], [data-web-devtool-dock=\"right\"]) > [data-web-devtool-split]::before { height: min(40px, 80%); width: 3px; }\n:is([data-web-devtool-dock=\"left\"], [data-web-devtool-dock=\"right\"]) > [data-web-devtool-panel] { grid-area: tools; width: 100%; height: 100%; }\n[data-web-devtool-dock=\"left\"] {\n  grid-template-columns: minmax(0, var(--dwd-size)) 9px minmax(0, 1fr);\n  grid-template-areas: \". . .\" \". . .\" \". . .\" \". . .\" \". . .\" \"tools split page\" \". . .\";\n}\n[data-web-devtool-panel] {\n  display: flex; flex-direction: column; min-width: 0; min-height: 0;\n}\n[data-web-devtool-frame] { flex: 1; width: 100%; }\n[data-web-devtool-dock=\"undocked\"] { position: relative; }\n[data-web-devtool-dock=\"undocked\"] > [data-web-devtool-panel] {\n  position: absolute; z-index: 5; overflow: hidden; border-radius: 10px;\n  background: var(--dsw-alias-background-primary, Canvas); color: var(--dsw-alias-label-primary, CanvasText);\n  box-shadow: 0 0 0 1px #72819952, 0 8px 32px #16263c38, 0 2px 6px #16263c18;\n}\n[data-web-devtool-move], [data-web-devtool-resize] {\n  touch-action: none; user-select: none; -webkit-app-region: no-drag;\n}\n[data-web-devtool-move] {\n  flex: none; padding: 0 32px 0 12px; font: 500 12px/30px system-ui; cursor: grab;\n  border-bottom: 1px solid #8299bb40; background: #8299bb12;\n}\n[data-web-devtool-move]:active { cursor: grabbing; }\n[data-web-devtool-move]::after {\n  content: ''; position: absolute; left: 50%; top: 13px; width: 36px;\n  height: 4px; margin-left: -18px; border-radius: 4px; background: #8299bb60;\n}\n[data-web-devtool-move] + button {\n  position: absolute; right: 5px; top: 3px; width: 24px; padding: 0; border: none;\n  background: transparent; color: inherit; border-radius: 5px; cursor: pointer; font: 18px/24px system-ui;\n}\n[data-web-devtool-move] + button:hover { background: #8299bb30; }\n[data-web-devtool-resize] {\n  position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize;\n  background: linear-gradient(135deg, transparent 42%, #8192aa 43% 50%, transparent 51% 61%, #8192aa 62% 69%, transparent 70%);\n}\n"
     // Only the summary controls presentation. The actual DSH quote is the filtered request JSON.
 function insertRequest(actions, r, ref) {
   const content = {
@@ -13,19 +13,27 @@ function insertRequest(actions, r, ref) {
       url: r.site + r.path,
       requestId: r.requestId,
       headers: r.requestHeaders,
+      query: r.query,
+      payload: r.payload,
+      payloadNote: r.payloadNote,
     },
     Response: {
       httpStatus: r.httpStatus,
       headers: r.responseHeaders,
       businessCode: r.businessCode,
+      body: r.responseBody,
+      bodyNote: r.responseNote,
     },
     Timing: { startedAt: r.startedAt, elapsedMs: r.elapsedMs, ...r.timing },
     'Request initiator chain': r.chain,
   }
-  return actions?.insertQuote(JSON.stringify(content, null, 2), requestSummary(r, ref))
+  // Use the same snapshot for the model and the persisted draft hover. After
+  // sending, DSH drops summary and renders the original quote text instead.
+  const text = JSON.stringify(content, null, 2)
+  return actions?.insertQuote(text, requestSummary(r, ref, text))
 }
 
-function requestSummary(r, ref) {
+function requestSummary(r, ref, text) {
   const ms = r.elapsedMs
   const duration = ms == null ? '—' : ms < 1000 ? ms + ' ms' : +(ms / 1000).toFixed(2) + ' s'
   const lines = ['HTTP ' + (r.httpStatus || '—') + ' · ' + duration]
@@ -52,7 +60,7 @@ function requestSummary(r, ref) {
     label: r.path.split('/').filter(Boolean).at(-1) || '/',
     title: 'Network · ' + r.method,
     detail: r.site + r.path,
-    body: lines.join('\n'),
+    body: lines.join('\n') + '\n\n' + text,
   }
 }
 
@@ -61,6 +69,7 @@ function installRequestCards() {
   document.head.append(style)
   const selector = '[data-quote-preview-text]'
   const marked = new Map()
+  const previews = quotePreviews()
   let anchor, popup
   function close() {
     popup?.remove()
@@ -99,6 +108,7 @@ function installRequestCards() {
     marked.delete(source)
   }
   function sync() {
+    previews.sync()
     for (const [source, data] of marked) {
       if (!source.isConnected || source.lastElementChild !== data.body) clear(source, data)
     }
@@ -119,7 +129,7 @@ function installRequestCards() {
     popup.setAttribute('aria-label', '请求详情')
     popup.append(
       el('strong', '', { textContent: data.method + ' ' + data.url }),
-      el('div', '', { textContent: data.body.textContent }),
+      el('div', '', { textContent: data.body.textContent.split('\n\n', 1)[0] }),
     )
     document.body.append(popup)
     const current = popup
@@ -144,7 +154,7 @@ function installRequestCards() {
       event.preventDefault()
       event.stopPropagation()
     }
-    const ref = marked.get(source).body.textContent.match(/引用编号  ([0-9a-f]{16})$/)?.[1]
+    const ref = marked.get(source).body.textContent.match(/^引用编号  ([0-9a-f]{16})$/m)?.[1]
     if (ref) {
       const locate = new CustomEvent('dsh:network-locate', {
         cancelable: true,
@@ -167,11 +177,200 @@ function installRequestCards() {
   return {
     sync,
     dispose() {
+      previews.dispose()
       document.removeEventListener('click', activate, true)
       document.removeEventListener('keydown', activate, true)
       close()
       for (const [source, data] of marked) clear(source, data)
       style.remove()
+    },
+  }
+}
+
+// A sent message retains the quote text but loses the native draft summary.
+// Only upgrade complete Network snapshots. Other quotes keep DSH's text view.
+function readNetworkQuote(text) {
+  if (!/^\s*\{\s*"Request"\s*:/.test(text)) return
+  let data
+  try {
+    data = JSON.parse(text)
+  } catch {
+    return
+  }
+  const { Request: req, Response: res, Timing: time, 'Request initiator chain': chain } = data
+  const record = (value) => value && typeof value === 'object' && !Array.isArray(value)
+  const headers = (value) =>
+    record(value) && Object.values(value).every((v) => typeof v === 'string')
+  const url = (value) => typeof value === 'string' && /^https?:\/\//.test(value)
+  if (
+    Object.keys(data).length === 4 &&
+    url(req?.url) &&
+    url(req.pageOrigin) &&
+    typeof req.method === 'string' &&
+    /^[A-Z][A-Z0-9-]{0,30}$/.test(req.method) &&
+    (req.requestId == null || typeof req.requestId === 'string') &&
+    headers(req.headers) &&
+    (req.payloadNote === undefined || typeof req.payloadNote === 'string') &&
+    (res?.bodyNote === undefined || typeof res.bodyNote === 'string') &&
+    headers(res?.headers) &&
+    Number.isInteger(res.httpStatus) &&
+    (res.businessCode == null || Number.isInteger(res.businessCode)) &&
+    record(time) &&
+    Object.entries(time).every(([key, value]) =>
+      key === 'startedAt' ? typeof value === 'string' : key.endsWith('Ms') && Number.isFinite(value),
+    ) &&
+    Array.isArray(chain) &&
+    chain.every(url)
+  ) return data
+}
+
+function networkPreview(data, text) {
+  const { Request: req, Response: res, Timing: time, 'Request initiator chain': chain } = data
+  const node = (tag, textContent = '') => el(tag, '', { textContent })
+  const card = node('div')
+  card.dataset.dshNetworkPreview = ''
+  const head = node('div')
+  const path = req.url.slice(req.url.indexOf('//') + 2).split('/').slice(1)
+  const name = node('strong', path.filter(Boolean).at(-1) || '/')
+  name.title = req.url
+  const code = res.httpStatus
+  const status = node('span', code || '未响应')
+  status.dataset.status = !code || code >= 400 ? 'error' : code >= 300 ? 'redirect' : 'ok'
+  head.append(node('b', req.method), name, status)
+  if (time.elapsedMs != null) head.append(node('span', time.elapsedMs + ' ms'))
+  const raw = node('button', '原文')
+  raw.type = 'button'
+  raw.title = '查看引用原文'
+  raw.setAttribute('aria-label', '引用原文')
+  raw.setAttribute('aria-pressed', 'false')
+  raw.onmousedown = (event) => event.preventDefault()
+  head.append(raw)
+
+  const tabs = node('div')
+  tabs.setAttribute('role', 'tablist')
+  tabs.setAttribute('aria-label', '网络请求详情')
+  const original = node('pre')
+  original.hidden = true
+  original.dataset.networkOriginal = ''
+  raw.onclick = () => {
+    original.hidden = !original.hidden
+    if (!original.hidden && !original.firstChild) original.textContent = text
+    raw.setAttribute('aria-pressed', String(!original.hidden))
+    raw.textContent = original.hidden ? '原文' : '返回'
+    raw.title = original.hidden ? '查看引用原文' : '返回分组视图'
+  }
+  card.append(head, original, tabs)
+  const panels = []
+  function select(index) {
+    panels.forEach((panel, i) => {
+      tabs.children[i].setAttribute('aria-selected', i === index)
+      tabs.children[i].tabIndex = i === index ? 0 : -1
+      panel.hidden = i !== index
+    })
+  }
+  function tab(label) {
+    const index = panels.length
+    const button = node('button', label)
+    button.type = 'button'
+    button.setAttribute('role', 'tab')
+    button.onmousedown = (event) => event.preventDefault()
+    button.onclick = () => select(index)
+    button.onkeydown = (event) => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+      event.preventDefault()
+      const next = (index + (event.key === 'ArrowRight' ? 1 : -1) + panels.length) % panels.length
+      select(next)
+      tabs.children[next].focus()
+    }
+    tabs.append(button)
+    const panel = node('div')
+    panel.setAttribute('role', 'tabpanel')
+    panel.setAttribute('aria-label', label)
+    panels.push(panel)
+    card.append(panel)
+    return panel
+  }
+  function row(panel, key, value) {
+    if (value == null) return
+    const line = node('div')
+    line.append(node('span', key), node('code', value))
+    panel.append(line)
+  }
+  function headers(panel, label, values) {
+    const entries = Object.entries(values)
+    if (!entries.length) return
+    panel.append(node('strong', label))
+    for (const [key, value] of entries) row(panel, key, value)
+  }
+  function body(panel, label, value, note) {
+    panel.append(node('strong', label))
+    if (value === undefined) {
+      panel.append(node('span', note || '此引用未保存正文'))
+      return
+    }
+    if (note) panel.append(node('span', note))
+    const formatted = typeof value === 'string' ? value : JSON.stringify(value, null, 2)
+    panel.append(node('pre', formatted || '""'))
+  }
+  const request = tab('Request')
+  row(request, 'URL', req.url)
+  row(request, '页面来源', req.pageOrigin)
+  row(request, '请求 ID', req.requestId)
+  headers(request, 'Request Headers', req.headers)
+  const payload = tab('Payload')
+  if (req.query !== undefined) body(payload, '查询参数', req.query)
+  body(payload, '请求体', req.payload, req.payloadNote)
+  const response = tab('Response')
+  row(response, 'HTTP 状态码', code || '未收到响应')
+  row(response, '业务码', res.businessCode)
+  body(response, '响应正文', res.body, res.bodyNote)
+  headers(response, 'Response Headers', res.headers)
+  const timing = tab('Timing')
+  row(timing, '发起时间', time.startedAt)
+  const labels = { elapsedMs: '总耗时', queuedAtMs: '排队时刻', startedAtMs: '开始时刻' }
+  for (const [key, value] of Object.entries(time)) {
+    if (key !== 'startedAt') row(timing, labels[key] ?? key.slice(0, -2), value + ' ms')
+  }
+  if (!timing.childElementCount) timing.append(node('span', '暂无时间信息'))
+  const initiator = tab('Initiator')
+  chain.forEach((url, i) => row(initiator, i + 1, url))
+  if (!chain.length) initiator.append(node('span', '暂无发起链'))
+  select(0)
+  return card
+}
+
+// Keep the host's hover bridge, placement, scrolling bounds and Escape handling.
+// A sibling leaves React's original text node intact, including on plugin unload.
+function quotePreviews() {
+  const active = new Map()
+  function remove(source, entry) {
+    entry.card?.remove()
+    active.delete(source)
+  }
+  return {
+    sync() {
+      for (const [source, entry] of active) {
+        if (!source.isConnected || source.textContent !== entry.text) remove(source, entry)
+      }
+      for (const source of document.querySelectorAll('[data-quote-popover]')) {
+        if (active.has(source)) continue
+        const text = source.textContent
+        let quote = text
+        if (source.childElementCount) {
+          if (!source.firstElementChild.textContent.startsWith('Network · ')) continue
+          const summary = source.lastElementChild.textContent
+          const split = summary.indexOf('\n\n')
+          if (split < 0) continue
+          quote = summary.slice(split + 2)
+        }
+        const data = readNetworkQuote(quote)
+        const card = data && networkPreview(data, quote)
+        if (card) source.after(card)
+        active.set(source, { text, card })
+      }
+    },
+    dispose() {
+      active.forEach((entry, source) => remove(source, entry))
     },
   }
 }

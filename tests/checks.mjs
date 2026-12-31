@@ -4,6 +4,9 @@ import { runInNewContext } from 'node:vm'
 const insertRequest = runInNewContext(
   readFileSync(new URL('../src/cards.js', import.meta.url), 'utf8') + ';insertRequest',
 )
+const readNetworkQuote = runInNewContext(
+  readFileSync(new URL('../src/preview.js', import.meta.url), 'utf8') + ';readNetworkQuote',
+)
 import { summarize } from '../src/host/quote.js'
 import { validateOrigin } from '../src/host/browser.js'
 
@@ -38,16 +41,14 @@ function request(url, method = 'POST') {
       assert.equal(n, 'X-Request-ID')
       return '458e5f12-fc57-4659-9d08-597bc5c398b3'
     },
-    requestFormData: () => {
-      throw Error('unexpected request body')
-    },
+    requestFormData: async () => '{"page":2,"password":"HIDDEN"}',
     resourceSize: 108,
     finished: true,
     statusCode: 200,
     duration: 0.48,
     wallTime: 1784953502,
     requestContentData: async () => ({
-      text: JSON.stringify({ code: 50002, msg: 'HIDDEN', data: 'HIDDEN' }),
+      text: JSON.stringify({ code: 50002, msg: 'failed', data: { accessToken: 'HIDDEN', count: 3 } }),
     }),
   }
 }
@@ -78,7 +79,7 @@ for (const [target, path, method] of [
   ['https://shop.example:8443', '/data', 'PATCH'],
 ]) {
   const quoted = await summarize(request(target + path + '?token=HIDDEN#HIDDEN', method), page)
-  assert.equal(quoted.businessCode, 50002)
+  assert.equal(quoted.businessCode, method === 'HEAD' ? undefined : 50002)
   assert.equal(quoted.elapsedMs, 480)
   assert.equal(quoted.pageOrigin, page)
   assert.equal(quoted.site, target)
@@ -90,6 +91,7 @@ for (const [target, path, method] of [
   assert.equal(calls.length, 1)
   const { text, summary } = calls[0]
   const payload = JSON.parse(text)
+  assert.equal(JSON.stringify(readNetworkQuote(text)), JSON.stringify(payload))
   assert.deepEqual(Object.keys(payload), [
     'Request',
     'Response',
@@ -97,7 +99,9 @@ for (const [target, path, method] of [
     'Request initiator chain',
   ])
   assert.equal(payload.Request.url, target + path)
-  assert.equal(payload.Response.businessCode, 50002)
+  assert.equal(payload.Response.businessCode, quoted.businessCode)
+  if (method !== 'HEAD') assert.equal(payload.Response.body.data.count, 3)
+  assert.equal(summary.body.slice(summary.body.indexOf('\n\n') + 2), text)
   assert.equal(payload.Timing.elapsedMs, 480)
   assert.deepEqual(payload['Request initiator chain'], [target + path])
   assert(!text.includes('HIDDEN'))
@@ -132,6 +136,14 @@ insertRequest(
   {
     insertQuote(text, summary) {
       const content = JSON.parse(text)
+      assert.equal(readNetworkQuote(text).Timing.sendingMs, 0.5)
+      assert.equal(readNetworkQuote(summary.body), undefined)
+      for (const invalid of [
+        '普通引用', '{"Request":"example"}', text.slice(0, -1), text + text,
+        JSON.stringify({ ...content, Response: null }),
+        JSON.stringify({ ...content, Timing: { elapsedMs: 'unknown' } }),
+        JSON.stringify({ ...content, 'Request initiator chain': [null] }),
+      ]) assert.equal(readNetworkQuote(invalid), undefined)
       assert.deepEqual(content.Request.headers, { 'content-type': 'application/json' })
       assert.deepEqual(content.Response.headers, { 'content-length': '108' })
       assert.equal(content.Timing.queuedAtMs, 12)
@@ -174,3 +186,54 @@ assert.equal((await workAdapter.prepare()).token, 2)
 assert.equal(nativeDevToolAdapter(null), null)
 assert.equal((await nativeDevToolAdapter(view).prepare()).time, 123)
 console.log('PASS · work and native debug adapters')
+
+const expanded = await summarize({
+  ...request(page + '/orders?tag=a&tag=b&access_token=PRIVATE_QUERY'),
+  requestFormData: async () =>
+    '{"id":9007199254740993,"user":{"password":"PRIVATE_PASSWORD","name":"demo"},"auth":"PRIVATE_AUTH"}',
+  resourceSize: 600000,
+  requestContentData: async () => ({
+    text: JSON.stringify({
+      code: 200,
+      data: [
+        { api_key: 'PRIVATE_KEY', refreshToken: 'PRIVATE_TOKEN' },
+        { name: 'Authorization', value: 'PRIVATE_AUTH' },
+        { message: 'Bearer PRIVATE_BEARER', log: 'https://demo.example?token=PRIVATE_URL&ok=1' },
+        { extra: '{"secret":"PRIVATE_SECRET"}', cookie: 'PRIVATE_COOKIE' },
+        { body: 'x'.repeat(550000), last: 'end-of-response' },
+      ],
+    }),
+  }),
+}, page)
+assert.doesNotMatch(JSON.stringify(expanded), /PRIVATE_/)
+insertRequest({
+  insertQuote(text, summary) {
+    const sent = readNetworkQuote(text)
+    assert.equal(summary.body.slice(summary.body.indexOf('\n\n') + 2), text)
+    assert.equal(sent.Request.payload.user.name, 'demo')
+    assert.equal(sent.Request.payload.id, '9007199254740993')
+    assert.equal(sent.Request.query[1][1], 'b')
+    assert.equal(sent.Response.body.data.at(-1).body.length, 550000)
+    assert.equal(sent.Response.body.data.at(-1).last, 'end-of-response')
+    assert.equal(sent.Response.body.data[0].api_key, '[已隐藏]')
+    return true
+  },
+}, expanded, '0000000000000000')
+const form = await summarize({
+  ...request(page + '/orders'),
+  requestHeaders: () => [{ name: 'Content-Type', value: 'application/x-www-form-urlencoded' }],
+  requestFormData: async () => 'tag=one&tag=two&user%5Bpassword%5D=PRIVATE_PASS',
+  mimeType: 'text/plain',
+  requestContentData: async () => ({ text: 'line one\nAuthorization: PRIVATE_AUTH\nline three' }),
+}, page)
+assert.doesNotMatch(JSON.stringify(form), /PRIVATE_/)
+assert.deepEqual(form.payload.slice(0, 2), [['tag', 'one'], ['tag', 'two']])
+assert.match(form.responseBody, /line three$/)
+const missing = await summarize({
+  ...request(page + '/orders'),
+  requestFormData: async () => { throw Error('PRIVATE_FAILURE') },
+  requestContentData: async () => ({ error: 'PRIVATE_FAILURE' }),
+}, page)
+assert(missing.payloadNote && missing.responseNote)
+assert.doesNotMatch(JSON.stringify(missing), /PRIVATE_/)
+console.log('PASS · identical draft and sent snapshots, large response, form fields and credential redaction')

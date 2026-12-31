@@ -68,7 +68,9 @@ function networkLinks(summarize, pageOrigin) {
     const ref = crypto.randomUUID().replaceAll('-', '').slice(0, 16)
     if (links.size >= 256) links.delete(links.keys().next().value)
     links.set(ref, { request: new WeakRef(req), view: new WeakRef(view) })
-    parent.postMessage({ type: 'web-devtool:quote', ref, detail }, '*')
+    const owner = location.ancestorOrigins[0]
+    if (!owner || owner === 'null') throw Error('无法确认引用接收窗口')
+    parent.postMessage({ type: 'web-devtool:quote', ref, detail }, owner)
   }
 }
 export function customize(source, site) {

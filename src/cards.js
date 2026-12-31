@@ -7,19 +7,27 @@ function insertRequest(actions, r, ref) {
       url: r.site + r.path,
       requestId: r.requestId,
       headers: r.requestHeaders,
+      query: r.query,
+      payload: r.payload,
+      payloadNote: r.payloadNote,
     },
     Response: {
       httpStatus: r.httpStatus,
       headers: r.responseHeaders,
       businessCode: r.businessCode,
+      body: r.responseBody,
+      bodyNote: r.responseNote,
     },
     Timing: { startedAt: r.startedAt, elapsedMs: r.elapsedMs, ...r.timing },
     'Request initiator chain': r.chain,
   }
-  return actions?.insertQuote(JSON.stringify(content, null, 2), requestSummary(r, ref))
+  // Use the same snapshot for the model and the persisted draft hover. After
+  // sending, DSH drops summary and renders the original quote text instead.
+  const text = JSON.stringify(content, null, 2)
+  return actions?.insertQuote(text, requestSummary(r, ref, text))
 }
 
-function requestSummary(r, ref) {
+function requestSummary(r, ref, text) {
   const ms = r.elapsedMs
   const duration = ms == null ? '—' : ms < 1000 ? ms + ' ms' : +(ms / 1000).toFixed(2) + ' s'
   const lines = ['HTTP ' + (r.httpStatus || '—') + ' · ' + duration]
@@ -46,7 +54,7 @@ function requestSummary(r, ref) {
     label: r.path.split('/').filter(Boolean).at(-1) || '/',
     title: 'Network · ' + r.method,
     detail: r.site + r.path,
-    body: lines.join('\n'),
+    body: lines.join('\n') + '\n\n' + text,
   }
 }
 
@@ -55,6 +63,7 @@ function installRequestCards() {
   document.head.append(style)
   const selector = '[data-quote-preview-text]'
   const marked = new Map()
+  const previews = quotePreviews()
   let anchor, popup
   function close() {
     popup?.remove()
@@ -93,6 +102,7 @@ function installRequestCards() {
     marked.delete(source)
   }
   function sync() {
+    previews.sync()
     for (const [source, data] of marked) {
       if (!source.isConnected || source.lastElementChild !== data.body) clear(source, data)
     }
@@ -113,7 +123,7 @@ function installRequestCards() {
     popup.setAttribute('aria-label', '请求详情')
     popup.append(
       el('strong', '', { textContent: data.method + ' ' + data.url }),
-      el('div', '', { textContent: data.body.textContent }),
+      el('div', '', { textContent: data.body.textContent.split('\n\n', 1)[0] }),
     )
     document.body.append(popup)
     const current = popup
@@ -138,7 +148,7 @@ function installRequestCards() {
       event.preventDefault()
       event.stopPropagation()
     }
-    const ref = marked.get(source).body.textContent.match(/引用编号  ([0-9a-f]{16})$/)?.[1]
+    const ref = marked.get(source).body.textContent.match(/^引用编号  ([0-9a-f]{16})$/m)?.[1]
     if (ref) {
       const locate = new CustomEvent('dsh:network-locate', {
         cancelable: true,
@@ -161,6 +171,7 @@ function installRequestCards() {
   return {
     sync,
     dispose() {
+      previews.dispose()
       document.removeEventListener('click', activate, true)
       document.removeEventListener('keydown', activate, true)
       close()

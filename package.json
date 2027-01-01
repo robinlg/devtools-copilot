@@ -36,7 +36,7 @@
   "description": "查看网页的网络请求和控制台报错，一键将请求摘要引用到会话中。点击引用卡片即可定位到原请求。",
   "scripts": {
     "start": "node scripts/launch.cjs --native-debug",
-    "test": "node tests/shared/quote.mjs && node tests/dsh/checks.mjs && node tests/workbuddy/checks.mjs",
+    "test": "node tests/shared/quote.mjs && node tests/dsh/checks.mjs && node tests/workbuddy/checks.mjs && node --test tests/workbuddy/chat-context.cjs tests/workbuddy/browser-events.cjs",
     "test:desktop": "node scripts/launch.cjs --verify",
     "build": "node scripts/build-dsh.cjs",
     "start:both": "node scripts/launch.cjs --both",

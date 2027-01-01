@@ -1,7 +1,7 @@
 // node tests/workbuddy/cdp.cjs [path to the WorkBuddy Code executable]
-// Add --internal for the Network bridge and --draft to exercise the native code
-// attachment command. The latter never submits a prompt. Inspect the UI manually
-// during the pause to verify the draft, since the command gives no receipt.
+// Use --vsix --draft to check the native addContext receipt in an isolated window.
+// --internal --draft tests the older code attachment command without a receipt.
+// Neither test submits a prompt.
 // The debug instance prepares static assets, then exits before the internal test.
 // Both profiles and all frontend files are temporary.
 const assert = require('node:assert/strict')
@@ -34,11 +34,17 @@ if (require.main === module) {
       const driver = '\n;(' + checkNetworkRow + ')()'
       fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('.end(network)',
         () => '.end(network + ' + JSON.stringify(driver) + ')'))
-      const stub = path.join(dir, 'extension/plugins/workbuddy/attachment.cjs')
-      fs.writeFileSync(stub, `exports.createAttachments = () => ({
-        add: (_, text) => require('node:fs').writeFileSync(require('node:path').join(process.env.WB_CDP_TEST_PROFILE, 'quote.json'), text),
-        close() {}
-      })`)
+      const stub = path.join(dir, 'extension/plugins/workbuddy/chat-context.cjs')
+      const send = 'const result = await commands.executeCommand(command, { extensionId, contexts: [item] })'
+      const source = fs.readFileSync(stub, 'utf8')
+      assert(source.includes(send))
+      fs.writeFileSync(stub, source.replace(send, () => `
+        if (command !== 'CodeBuddy.chat.addContext' || extensionId !== 'robinlg.devtools-copilot' ||
+            item.label !== 'orders' || /TEST_QUERY|TEST_PASSWORD|TEST_RESPONSE/.test(item.content))
+          throw Error('unexpected context')
+        ${draft ? send : "const result = {accepted: true, handles: ['test']}"}
+        if (result?.accepted && result.handles?.length === 1)
+          require('node:fs').writeFileSync(require('node:path').join(process.env.WB_CDP_TEST_PROFILE, 'quote.json'), JSON.stringify(item))`))
     }
     for (const mode of vsix ? ['vsix'] : index ? ['debug'] : bridge ? ['debug', 'internal'] : ['normal', 'debug']) {
       const profile = path.join(dir, mode)
@@ -57,7 +63,7 @@ if (require.main === module) {
       const result = spawnSync(executable, [...args, path.join(profile, 'demo')], {
         env: { ...process.env, WB_CDP_TEST_PROFILE: profile,
           WB_CDP_TEST_ASSETS: (bridge || index) ? path.join(dir, 'assets') : '',
-          WB_CDP_TEST_DRAFT: draft && mode === 'internal' ? '1' : '0' },
+          WB_CDP_TEST_DRAFT: draft && (mode === 'internal' || vsix) ? '1' : '0' },
         encoding: 'utf8', timeout: 95000, maxBuffer: 8 * 1024 * 1024,
       })
       if (result.error) throw result.error
@@ -98,7 +104,7 @@ exports.run = async () => {
   let tab, attached, panel
   try {
     const site = 'http://127.0.0.1:' + server.address().port
-    tab = await run('newTab', { url: site + '/' })
+    tab = await run('newTab', { url: site + '/', position: 'active' })
     assert(tab?.ok, 'fixture tab did not open')
     if (path.basename(profile) === 'vsix') {
       const file = path.join(profile, 'quote.json')
@@ -114,18 +120,29 @@ exports.run = async () => {
       }
       assert(ready, 'fixture request not recorded in the IDE')
       const ext = vscode.extensions.getExtension('robinlg.devtools-copilot')
+      assert.equal(vscode.workspace.getConfiguration('workbench.browser').get('showInTitleBar'), true)
+      assert(!ext.packageJSON.contributes.menus['editor/title'].some(item => item.command === 'devtoolsCopilot.openNative'))
+      assert(ext.packageJSON.contributes.views['coding-copilot-chat'].some(item =>
+        item.id === 'devtoolsCopilot.rightNetwork' && item.when === 'devtoolsCopilot.stacked'))
+      for (const container of ['devtools-copilot', 'coding-copilot-chat'])
+        assert.equal(ext.packageJSON.contributes.views[container][0].name, 'DevTools Copilot')
       assert(ext.packageJSON.contributes.menus['editor/title'].some(item => item.command === 'devtoolsCopilot.openNetwork'))
-      await vscode.commands.executeCommand('devtoolsCopilot.openNetwork')
+      // Only the native browser was opened. The extension must attach by itself.
       for (let i = 0; i < 60 && !fs.existsSync(file); i++) await delay(250)
       assert(!fs.existsSync(path.join(profile, 'DevToolsActivePort')))
       assert(fs.existsSync(file), 'no quote from VSIX')
       const text = fs.readFileSync(file,'utf8')
       assert.doesNotMatch(text, /TEST_QUERY|TEST_PASSWORD|TEST_RESPONSE/)
-      const { Request, Response } = JSON.parse(text)
-      assert.equal(Request.payload.product, 'sample')
-      assert.match(Request.curl, /curl --globoff -X POST/)
-      assert.equal(Response.body.count, 3)
-      log('PASS vsix: openNetwork -> Network button -> filtered attachment, no remote debugging')
+      const { kind, label, content } = JSON.parse(text)
+      assert.equal(kind, 'code')
+      assert.equal(label, 'orders')
+      assert.match(content, /^POST  ·  200 OK/)
+      assert.match(content, /请求正文[\s\S]*"product": "sample"/)
+      assert.match(content, /响应正文[\s\S]*"count": 3/)
+      assert.match(content, /curl --globoff -X POST/)
+      assert.equal(vscode.window.tabGroups.all.length, 1, 'bottom view must not split editors')
+      log('PASS vsix: bottom Network -> filtered request', process.env.WB_CDP_TEST_DRAFT === '1'
+        ? '-> native draft accepted' : '-> simulated receipt', 'without remote debugging')
       return
     }
     if (debug || internal) {
@@ -243,8 +260,7 @@ function checkNetworkRow() {
     const button = row?.querySelector('devtools-floating-button')
     if (!button) return
     clearInterval(timer)
-    row.querySelector('td')?.click()
-    setTimeout(() => button.click(), 450)
+    button.click()
   }, 300)
 }
 

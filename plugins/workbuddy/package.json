@@ -1,16 +1,32 @@
 {
   "name": "devtools-copilot",
   "displayName": "DevTools Copilot",
-  "description": "在编辑器内置浏览器旁打开增强版 Network 面板，把脱敏后的请求与响应作为代码片段添加到对话。",
+  "description": "在 WorkBuddy Code 原生浏览器旁打开增强版 Network，切换下方、右侧上下或三列布局，一键引用请求到会话草稿。",
   "publisher": "robinlg",
-  "version": "0.2.0",
+  "version": "0.4.2",
   "repository": { "type": "git", "url": "https://github.com/robinlg/devtools-copilot.git" },
   "engines": { "vscode": "^1.100.0" },
   "categories": ["Other"],
   "extensionKind": ["ui"],
+  "activationEvents": ["onStartupFinished"],
   "main": "./extension.cjs",
   "contributes": {
+    "configurationDefaults": {
+      "workbench.browser.showInTitleBar": true
+    },
+    "configuration": {
+      "title": "DevTools Copilot",
+      "properties": {
+        "devtoolsCopilot.autoOpenNetwork": {
+          "type": "boolean",
+          "default": true,
+          "description": "在 WorkBuddy Code 中打开或切换到原生浏览器网页时自动显示增强版 Network。"
+        }
+      }
+    },
     "commands": [
+      { "command": "devtoolsCopilot.openNative", "title": "DevTools Copilot: 打开原生浏览器和 Network" },
+      { "command": "devtoolsCopilot.openBeside", "title": "DevTools Copilot: 在旁边打开 Network 面板" },
       { "command": "devtoolsCopilot.openNetwork", "title": "DevTools Copilot: 打开 Network 面板", "icon": "$(pulse)" },
       { "command": "devtoolsCopilot.pick", "title": "DevTools Copilot: 搜索网络请求", "icon": "$(search)" },
       { "command": "devtoolsCopilot.refresh", "title": "DevTools Copilot: 刷新请求", "icon": "$(refresh)" },
@@ -22,7 +38,18 @@
       { "command": "devtoolsCopilot.openNetwork", "key": "ctrl+alt+shift+n", "mac": "cmd+alt+shift+n" },
       { "command": "devtoolsCopilot.pick", "key": "ctrl+alt+shift+r", "mac": "cmd+alt+shift+r" }
     ],
+    "viewsContainers": {
+      "panel": [
+        { "id": "devtools-copilot", "title": "DevTools Copilot", "icon": "plugins/workbuddy/network.svg" }
+      ]
+    },
     "views": {
+      "devtools-copilot": [
+        { "id": "devtoolsCopilot.nativeNetwork", "name": "DevTools Copilot", "type": "webview" }
+      ],
+      "coding-copilot-chat": [
+        { "id": "devtoolsCopilot.rightNetwork", "name": "DevTools Copilot", "type": "webview", "when": "devtoolsCopilot.stacked" }
+      ],
       "explorer": [
         { "id": "devtoolsCopilot.requests", "name": "请求引用", "visibility": "collapsed", "contextualTitle": "请求引用" }
       ]

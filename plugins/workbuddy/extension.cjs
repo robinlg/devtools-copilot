@@ -138,9 +138,11 @@ exports.activate = async function (context) {
     picker.onDidHide(() => picker.dispose())
     picker.show()
   }
-  const networkPanel = require('./panel.cjs').createNetworkPanel(vscode, attach)
+  const networkPanel = require('./panel.cjs').createNetworkPanel(vscode, context.extension.id, context.workspaceState)
   sub(networkPanel)
-  command('openNetwork', networkPanel.open)
+  command('openNetwork', () => networkPanel.open())
+  command('openNative', () => networkPanel.open({ newTab: true }))
+  command('openBeside', () => networkPanel.open({ layout: 'columns' }))
   command('pick', pick)
   command('add', add)
   command('preview', preview)

@@ -8,11 +8,7 @@
 
 ## 安装
 
-请先安装 Work Browser，再安装 DevTools Copilot。Work Browser 的新构建名为 `work-browser`，目前 npm 已发布的浏览器包名为 `dsh-plugin-dev-browser`。从 DevTool Bridge 迁移时，请先停用 `devtool-bridge`，再安装新插件。DevTools Copilot 发布到 npm 后，可在 DSH 的 **插件 → 添加插件** 中选择 **npm 官方源**，输入 `devtools-copilot` 安装。
-
-### 通过 GitHub 安装
-
-两个插件单独安装。已在 Apple Silicon Mac 和 DeepSeek Harness `0.4.0-rc.2` 上验证。无需手动编译。
+请先安装 Work Browser，再安装 DevTools Copilot。已在 Apple Silicon Mac 和 DeepSeek Harness `0.4.0-rc.2` 上验证。无需手动编译。
 
 1. 在 DSH 打开 **插件 → 添加插件**。如尚未安装 [开发者浏览器](https://github.com/robinlg/work-browser)，先粘贴以下地址，点击 **安装 → 立即启用**。
 
@@ -68,7 +64,7 @@
 
 字段按完整名称匹配，忽略大小写、下划线和连字符。例如 `access_token` 会被隐藏，`tokenCount`、`passwordPolicy`、`key` 和 `sid` 会保留。如果 `key` 或 `name` 指向敏感字段（如 `password`），对应的 `value` 或 `values` 中的值会隐藏。明显的 Bearer 令牌、JWT 和 PEM 私钥也会按内容过滤。
 
-插件只读取引用当时 DevTools 中可用的文本，不重放请求。文件、二进制数据、未完成或不可读的正文会显示说明。旧引用没有保存的正文需要从 Network 重新引用。
+插件只读取引用当时 DevTools 中可用的文本，不重放请求。文件、二进制数据、未完成或不可读的正文会显示说明。如需补充正文，请在响应加载完成后从 Network 重新引用。
 
 ## 常见问题
 

@@ -19,8 +19,9 @@ try {
   pkg.main = './plugins/workbuddy/extension.cjs'
   writeFileSync(join(stage, 'package.json'), JSON.stringify(pkg, null, 2))
   for (const file of ['plugins/workbuddy/extension.cjs', 'plugins/workbuddy/attachment.cjs',
+    'plugins/workbuddy/chat-context.cjs', 'plugins/workbuddy/network.svg',
     'plugins/workbuddy/network.mjs', 'packages/core/quote.mjs',
-    'plugins/workbuddy/panel.cjs', 'plugins/workbuddy/bridge.mjs',
+    'plugins/workbuddy/panel.cjs', 'plugins/workbuddy/bridge.mjs', 'plugins/workbuddy/browser-events.cjs',
     'plugins/workbuddy/resources.mjs', 'plugins/workbuddy/resources.json']) {
     copyFileSync(join(root, file), join(stage, file))
   }

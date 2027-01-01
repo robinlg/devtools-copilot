@@ -1,6 +1,6 @@
 // WorkBuddy exposes a snapshot of recent traffic, not a CDP event stream.
 // Project completed requests onto a single Network target, with lazy body reads.
-export async function connectNetwork({ run, viewId, site, asset, enabled }, end) {
+export async function connectNetwork({ run, viewId, site, asset, enabled, onNavigation }, end) {
   const records = new Map()
   let closed = false, timer, notify, generation
   const cdp = async (method, params = {}) => {
@@ -30,7 +30,10 @@ export async function connectNetwork({ run, viewId, site, asset, enabled }, end)
       const page = await run('network', { action: 'list', viewId, limit: 200 })
       if (closed) return
       generation ??= page?.recordingSince
-      if (!valid(page)) throw Error()
+      if (!valid(page)) {
+        if (page?.ok && page.viewId === viewId) onNavigation?.()
+        throw Error()
+      }
       const current = new Set(page.requests.map(r => r.requestId))
       for (const id of records.keys()) if (!current.has(id)) records.delete(id)
       const ready = page.requests.filter(r => r.requestId && Number.isFinite(r.startedAt) &&

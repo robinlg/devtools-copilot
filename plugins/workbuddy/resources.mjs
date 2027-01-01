@@ -37,6 +37,13 @@ export async function openAssets(appRoot) {
   return async file => {
     if (!Object.hasOwn(index.files, file)) return
     const [id, type] = index.files[file]
-    return { type, data: decode(entries.get(id)).toString('base64') }
+    let data = decode(entries.get(id))
+    // Leave room for request rows at the IDE's default bottom-panel height.
+    // Only change defaults in the served copy. The overview remains toggleable.
+    if (file === 'devtools/panels/network/network.js')
+      data = Buffer.from(data.toString().replace('"network-log-show-overview",!0', '"network-log-show-overview",!1'))
+    if (file === 'devtools/ui/legacy/legacy.js')
+      data = Buffer.from(data.toString().replace('"disable-locale-info-bar",!1', '"disable-locale-info-bar",!0'))
+    return { type, data: data.toString('base64') }
   }
 }

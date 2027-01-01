@@ -43,7 +43,8 @@
     "test:both": "node scripts/launch.cjs --verify --both",
     "pack:workbuddy": "npm exec --yes --package=@vscode/vsce@3.6.2 -- node scripts/pack-workbuddy.mjs",
     "pack:dsh": "node scripts/pack-npm.mjs release",
-    "test:workbuddy:vsix": "node tests/workbuddy/cdp.cjs --vsix",
+    "test:workbuddy": "node tests/workbuddy/cdp.cjs --vsix",
+    "test:workbuddy:vsix": "npm run test:workbuddy --",
     "test:workbuddy:cdp": "node tests/workbuddy/cdp.cjs --internal"
   },
   "displayName": "DevTools Copilot"

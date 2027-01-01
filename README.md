@@ -47,18 +47,21 @@ DevTools Copilot 0.4.2 的增强面板已在 macOS 上的 WorkBuddy Code CN 5.1.
 
 修改 DSH 客户端或 `packages/dock` 后，在本仓库运行 `npm run build`。WorkBuddy Code 的 VSIX 可在本仓库独立打包。
 
-## 开发和打包
+## 开发与打包
 
-在仓库根目录使用 Node.js 24。安装开发依赖后运行 `npm test`。
+在仓库根目录使用 Node.js 24 运行 `npm ci`，按 [package-lock.json](package-lock.json) 安装开发依赖。更新依赖时请同时提交锁文件。
 
-| 命令 | 作用 |
+WorkBuddy Code 的扩展入口是 [plugins/workbuddy/extension.cjs](plugins/workbuddy/extension.cjs)。修改扩展后先运行 `npm run pack:workbuddy` 生成 VSIX，再运行 `npm run test:workbuddy` 验证安装包。`npm run test:workbuddy:vsix` 是同一测试的别名。
+
+| 命令 | 用途 |
 | --- | --- |
+| `npm test` | 运行共享模块和两个平台的单元测试 |
 | `npm run build` | 重新生成 DSH 客户端。修改客户端后将 [dist/client.js](dist/client.js) 一同提交 |
 | `npm run pack:dsh` | 在 release 目录生成 DSH 的 npm 包 |
 | `npm run pack:workbuddy` | 为 IDE 自带浏览器生成 `release/devtools-copilot-0.4.2.vsix` |
 | `npm run test:desktop` | 用临时 DSH 配置和本机模拟网页测试原生浏览器 |
 | `npm run test:both` | 在同级目录准备好 `work-browser` 后，联调 DSH 的独立浏览器、DevTools 和请求引用 |
-| `npm run test:workbuddy:vsix` | 用本地 VSIX 测试副本打开面板并点击请求行末按钮，将结果截留到临时文件 |
+| `npm run test:workbuddy` | 用本地 VSIX 测试副本打开面板并点击请求行末按钮，将结果截留到临时文件 |
 | `npm run test:workbuddy:cdp` | 在临时 WorkBuddy 实例准备 DevTools 资源，退出后用无调试端口的实例验证 Network 引用 |
 
-桌面集成测试默认使用 macOS 安装路径。准备资源的实例会短暂启用本机调试端口。默认测试不调用 WorkBuddy 对话命令。可运行 `npm run test:workbuddy:vsix -- --draft` 在隔离窗口核验真实草稿回执，不发送消息。详见 [WorkBuddy 测试入口](tests/workbuddy/cdp.cjs) 和 [DSH 联调说明](plugins/dsh/README.md#开发与测试)。
+桌面集成测试默认使用 macOS 安装路径。准备资源的实例会短暂启用本机调试端口。默认测试不调用 WorkBuddy 对话命令。可运行 `npm run test:workbuddy -- --draft` 在隔离窗口核验真实草稿回执，不发送消息。详见 [WorkBuddy 测试入口](tests/workbuddy/cdp.cjs) 和 [DSH 联调说明](plugins/dsh/README.md#开发与测试)。

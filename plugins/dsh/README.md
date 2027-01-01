@@ -89,7 +89,7 @@
 安装开发依赖并重新构建。
 
 ```sh
-npm install
+npm ci
 npm run build
 npm test
 ```

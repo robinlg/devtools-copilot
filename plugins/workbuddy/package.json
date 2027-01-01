@@ -3,6 +3,7 @@
   "displayName": "DevTools Copilot",
   "description": "在 WorkBuddy Code 原生浏览器旁打开增强版 Network，切换下方、右侧上下或三列布局，一键引用请求到会话草稿。",
   "publisher": "robinlg",
+  "license": "MIT",
   "version": "0.4.2",
   "repository": { "type": "git", "url": "https://github.com/robinlg/devtools-copilot.git" },
   "engines": { "vscode": "^1.100.0" },

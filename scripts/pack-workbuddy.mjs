@@ -15,7 +15,7 @@ try {
   cpSync(join(root, 'vendor/ws'), join(stage, 'vendor/ws'), { recursive: true })
   cpSync(join(root, 'packages/devtools'), join(stage, 'packages/devtools'), { recursive: true })
   writeFileSync(join(stage, 'packages/devtools/package.json'), '{"type":"module"}')
-  pkg.files = ['plugins/workbuddy', 'packages/core', 'packages/devtools', 'vendor/ws', 'README.md']
+  pkg.files = ['plugins/workbuddy', 'packages/core', 'packages/devtools', 'vendor/ws', 'LICENSE', 'README.md']
   const entry = posix.join('plugins/workbuddy', pkg.main)
   pkg.main = './' + entry
   writeFileSync(join(stage, 'package.json'), JSON.stringify(pkg, null, 2))
@@ -26,9 +26,9 @@ try {
     'plugins/workbuddy/resources.mjs', 'plugins/workbuddy/resources.json']) {
     copyFileSync(join(root, file), join(stage, file))
   }
-  copyFileSync(join(root, 'plugins/workbuddy/README.md'), join(stage, 'README.md'))
+  for (const file of ['LICENSE', 'README.md']) copyFileSync(join(root, 'plugins/workbuddy', file), join(stage, file))
   execFileSync('vsce', ['package', '--no-dependencies',
-    '--skip-license', '--out', join(out, pkg.name + '-' + pkg.version + '.vsix')],
+    '--out', join(out, pkg.name + '-' + pkg.version + '.vsix')],
     { cwd: stage, stdio: 'inherit' })
 } finally {
   rmSync(stage, { recursive: true, force: true })
